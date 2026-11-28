@@ -270,89 +270,89 @@ Decisão sobre o teste com banco indisponível (Requirement 12.8): não haverá 
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 14. Rodada de melhorias e pendências
-  - [-] 14.1 Versionar o estado atual (commit baseline)
+  - [x] 14.1 Versionar o estado atual (commit baseline)
     - Criar um commit na `main` (permitido: repositório novo `github.com/Gtvnv/RustYield`, exceção da regra de git-safety) com todo o código atual. Adicionar arquivos por nome ou diretório (nunca `git add .`), incluir `Cargo.lock`, `tasks.meta.json` e este `tasks.md`, e NUNCA `.env` ou `target/`. Sem `--force`, sem `--no-verify`. Mensagem em português, ex.: `feat: implementa carteira de investimentos RustYield`. Fazer `git push origin main` (sem force)
     - Verificar com `git status` que não sobrou nada indevido e que `.env` não está rastreado
     - _Requirements: 15_
 
-  - [~] 14.2 Trocar `jwt-simple` por `jsonwebtoken` (backend Rust puro)
+  - [x] 14.2 Trocar `jwt-simple` por `jsonwebtoken` (backend Rust puro)
     - Remover `jwt-simple` do `Cargo.toml` e adicionar `jsonwebtoken` (recurso `rust_crypto`, sem OpenSSL/BoringSSL), mantendo HS256, `Claims { sub, exp, iat }`, validade exata de 86.400 s, tolerância (`leeway`) zero e a mesma API pública de `auth/mod.rs` (`emitir_jwt`, `verificar_jwt`, `AuthError`)
     - Ajustar `tests/auth_unit.rs` e os testes internos que usam `jwt_simple` diretamente para o novo crate
     - Confirmar que `cargo tree` não contém `boring-sys`, que o build não exige mais cmake/NASM/libclang e que todos os testes não dependentes de banco passam
     - Atualizar a nota de ambiente Windows do README (remover cmake, NASM e LLVM; manter só o necessário para compilar Rust em MSVC)
     - _Requirements: 3.1, 3.9, 11.5, 14.1_
 
-  - [~] 14.3 Endurecer configuração e cookie de sessão
+  - [x] 14.3 Endurecer configuração e cookie de sessão
     - `Config`: validar `JWT_SECRET` com no mínimo 32 caracteres e rejeitar o valor de exemplo do `.env.example` (erro claro que cita a variável); acrescentar `COOKIE_SECURE` opcional (`true`/`false`, padrão `false`; valor inválido é erro) e expô-lo em `Config`
     - `criar_cookie_sessao` recebe o flag e adiciona `Secure` quando ligado; atualizar `routes/auth.rs` e os testes afetados
     - Carregar o `.env` automaticamente no `main.rs` com `dotenvy` (falha silenciosa se o arquivo não existir; variáveis já definidas no ambiente têm precedência)
     - Corrigir `.env.example` (somente ASCII, segredo placeholder evidente, incluir `COOKIE_SECURE=false`) e adicionar testes unitários para as novas regras
     - _Requirements: 1.4, 1.5, 1.6, 3.1, 11.5_
 
-  - [~] 14.4 Cabeçalhos de segurança, limite de corpo, health e shutdown gracioso
+  - [x] 14.4 Cabeçalhos de segurança, limite de corpo, health e shutdown gracioso
     - Em `app.rs`, adicionar camada que define `Content-Security-Policy` (default-src 'self'; permitir o script inline necessário do confirm de exclusão via nonce/hash ou mover o JS para `/static/app.js`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` e `Referrer-Policy: same-origin` em todas as respostas
     - Limitar o corpo das requisições (ex.: 64 KiB) com `DefaultBodyLimit`
     - Adicionar `GET /health` (200 `ok`, sem consultar o banco) e shutdown gracioso no `main.rs` (`with_graceful_shutdown` com Ctrl+C e SIGTERM onde existir)
     - Cobrir com testes de rota (cabeçalhos presentes, `/health`, corpo grande rejeitado com 413)
     - _Requirements: 11.1, 11.5_
 
-  - [~] 14.5 Limitar tentativas de login
+  - [x] 14.5 Limitar tentativas de login
     - Criar `src/ratelimit.rs` com limitador em memória thread-safe (janela deslizante), sem dependência nova se possível: no máximo 5 falhas por chave (nome de usuário normalizado) e por IP... se o IP não estiver disponível via `ConnectInfo`, limitar só por nome de usuário, em 15 minutos; ao exceder, `/login` responde 429 com mensagem em português sem revelar se o usuário existe; sucesso zera o contador; limpeza de entradas expiradas
     - Integrar em `routes/auth.rs` (POST `/login`) e registrar `tracing::warn!` ao bloquear
     - Testes unitários do limitador (com relógio injetável) e de rota
     - _Requirements: 3.2, 3.3, 11.5_
 
-  - [~] 14.6 Timeout do pool e status de falha de persistência
+  - [x] 14.6 Timeout do pool e status de falha de persistência
     - `repository::criar_pool` com `acquire_timeout` de 5 s (a falha de conexão deve aparecer em segundos); confirmar que `cargo test --test integration_smoke` com banco indisponível falha em poucos segundos com mensagem de conexão
     - Em `routes/ativos.rs`, a falha de persistência ao salvar passa a responder 503 (em vez de 500) com o formulário reexibido e a mensagem geral; ajustar os testes
     - _Requirements: 5.10, 6.7, 12.8_
 
-  - [~] 14.7 Exclusão de ativo sem JavaScript
+  - [x] 14.7 Exclusão de ativo sem JavaScript
     - Adicionar `GET /ativos/{id}/excluir` que mostra uma página de confirmação (nome do ativo escapado, formulário POST com `csrf_token`, botão confirmar e link cancelar), com o mesmo 404 para ativo inexistente ou de outro usuário
     - No Dashboard, o botão de excluir vira link/fluxo funcional sem JS (o `confirm()` pode permanecer como melhoria progressiva)
     - Testes de rota e de integração (200 para o dono, 404 para outro usuário, exclusão efetiva após POST com token)
     - _Requirements: 6.4, 6.5, 6.6, 11.7_
 
-  - [~] 14.8 Edição rápida do valor atual
+  - [x] 14.8 Edição rápida do valor atual
     - Adicionar `GET /ativos/{id}/valor-atual` (formulário mínimo) e `POST /ativos/{id}/valor-atual` (valida com as mesmas regras de `valor_atual`, campo vazio = indisponível, CSRF obrigatório, mesmo 404 para ativo alheio) e um link "Atualizar valor" em cada linha do Dashboard; usar `atualizar_ativo` preservando os demais campos e `criado_em`
     - Testes de rota e de integração
     - _Requirements: 5.5, 6.2, 6.6, 11.3, 11.7_
 
-  - [~] 14.9 Exportação CSV da carteira
+  - [x] 14.9 Exportação CSV da carteira
     - Adicionar `GET /exportar.csv` (autenticado, só ativos do usuário, respeita filtro `tipo` e `ordem` do Dashboard) com `Content-Type: text/csv; charset=utf-8`, `Content-Disposition: attachment`, BOM UTF-8, separador `;`, decimais com vírgula, e neutralização de injeção de fórmula (prefixar `'` em células que começam com `=`, `+`, `-`, `@`); novo módulo `routes/exportar.rs` registrado em `routes/mod.rs`
     - Link "Exportar CSV" no Dashboard
     - Testes de rota e de integração (inclusive isolamento entre usuários e nome iniciado por `=`)
     - _Requirements: 7.2, 11.3_
 
-  - [~] 14.10 Paginação da tabela de ativos
+  - [x] 14.10 Paginação da tabela de ativos
     - Dashboard: parâmetros `pagina` (padrão 1) e tamanho fixo de 20 por página, aplicados DEPOIS de filtro e ordenação; totais e distribuição continuam sobre a carteira inteira; função pura de paginação em `finance` (ou módulo próprio) com propriedade `proptest` (união das páginas == lista, sem repetição) e `pagina` inválida/fora do intervalo tratada com aviso e página válida mais próxima; controles anterior/próxima preservando `tipo` e `ordem`
     - Testes de rota e de integração
     - _Requirements: 7.1, 9.5, 9.7_
 
-  - [~] 14.11 Corrigir avisos do clippy e declarar versão mínima do Rust
+  - [x] 14.11 Corrigir avisos do clippy e declarar versão mínima do Rust
     - Corrigir os avisos de `cargo clippy --all-targets` (inclusive os 7 já conhecidos em `src/validation/ativo.rs`, `tests/prop_validation_p14.rs`, `tests/prop_money_p10.rs` e `tests/prop_money_p12.rs`) sem mudar comportamento
     - Determinar a menor versão do Rust que compila o projeto (ex.: via `cargo msrv` ou verificação manual com toolchains) e declarar `rust-version` no `Cargo.toml`; ajustar o README ao valor verificado
     - Rodar `cargo fmt --check` e deixar o código formatado
     - _Requirements: 14.2, 14.3_
 
-  - [~] 14.12 CI, Dockerfile e compose da aplicação
+  - [x] 14.12 CI, Dockerfile e compose da aplicação
     - Criar `.github/workflows/ci.yml`: em push e pull_request, com serviço `postgres:16`, executar `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` e `cargo test` com `TEST_DATABASE_URL`, usando cache de dependências
     - Criar `Dockerfile` multi-stage (build com `rust` estável, runtime enxuto, usuário não root, `EXPOSE`, `HEALTHCHECK` em `/health`) e `.dockerignore`; adicionar ao `docker-compose.yml` um serviço `app` (profile `app`) que depende do `db`, sem quebrar o uso atual só com o banco
     - Validar `docker build` localmente e subir app + db, confirmando `/health` e `/login`; remover contêineres e imagens temporárias
     - _Requirements: 1.7, 1.8, 14.5_
 
-  - [~] 14.13 Infraestrutura de testes mais robusta
+  - [x] 14.13 Infraestrutura de testes mais robusta
     - Em `tests/common/db.rs`, substituir o Mutex em processo por `pg_advisory_lock` (ou banco/schema isolado por binário de teste) para que execuções simultâneas de `cargo test` contra o mesmo banco não interfiram
     - Tornar `buscar_usuario_por_id` obrigatório no trait `Repositorio` (remover o corpo padrão) e implementá-lo em todos os fakes de teste
     - Adicionar teste de integração que confirma o nome do usuário exibido no Dashboard e a rejeição de sessão cujo usuário não existe mais (redireciona para `/login` e remove o cookie)
     - _Requirements: 12.3, 12.7, 3.5_
 
-  - [~] 14.14 Atualizar o README e a documentação de segurança
+  - [x] 14.14 Atualizar o README e a documentação de segurança
     - Corrigir a seção de CSRF: token validado apenas nas rotas de ativos (criação, edição, exclusão, valor atual); cadastro, login e logout não usam token, com a justificativa (cookie SameSite=Lax; sem estado a proteger antes do login); descrever limite de tentativas de login, cabeçalhos de segurança, `COOKIE_SECURE`, `/health`, exportação CSV, paginação, edição rápida do valor atual, Docker e CI, `.env` carregado automaticamente e remoção da dependência nativa
     - Revisar todas as afirmações contra o código e os comandos contra o ambiente (executar os comandos de execução e teste do README)
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8, 14.9_
 
-  - [~] 14.15 Checkpoint final da rodada e commit
+  - [-] 14.15 Checkpoint final da rodada e commit
     - Rodar a suíte completa uma única vez contra um PostgreSQL descartável (`cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`, `cargo test --lib -- --ignored`) e corrigir o que falhar
     - Criar commit(s) na `main` (exceção do repositório pessoal `Gtvnv/*`) com mensagens em português, adicionando arquivos por nome, sem `.env`, sem force, e `git push origin main`
     - _Requirements: 12.1, 15_

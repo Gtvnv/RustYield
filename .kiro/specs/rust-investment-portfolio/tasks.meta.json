@@ -883,6 +883,11 @@
         "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
         "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
         "timestamp": 1795841641821
+      },
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795841908695
       }
     ],
     "14.2 Trocar `jwt-simple` por `jsonwebtoken` (backend Rust puro)": [
@@ -890,6 +895,16 @@
         "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
         "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
         "timestamp": 1795841630168
+      },
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795841912405
+      },
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795843040358
       }
     ],
     "14.3 Endurecer configuração e cookie de sessão": [
@@ -897,6 +912,16 @@
         "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
         "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
         "timestamp": 1795841630721
+      },
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795843047519
+      },
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795846259139
       }
     ],
     "14.4 Cabeçalhos de segurança, limite de corpo, health e shutdown gracioso": [
@@ -904,6 +929,16 @@
         "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
         "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
         "timestamp": 1795841631040
+      },
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795846266513
+      },
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795886570970
       }
     ],
     "14.5 Limitar tentativas de login": [
@@ -911,6 +946,16 @@
         "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
         "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
         "timestamp": 1795841631658
+      },
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795846266962
+      },
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795886570723
       }
     ],
     "14.6 Timeout do pool e status de falha de persistência": [
@@ -918,6 +963,16 @@
         "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
         "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
         "timestamp": 1795841632299
+      },
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795846267997
+      },
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795886780502
       }
     ],
     "14.7 Exclusão de ativo sem JavaScript": [
@@ -925,6 +980,16 @@
         "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
         "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
         "timestamp": 1795841633392
+      },
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795886781414
+      },
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795887117471
       }
     ],
     "14.8 Edição rápida do valor atual": [
@@ -932,6 +997,16 @@
         "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
         "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
         "timestamp": 1795841633809
+      },
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795887121489
+      },
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795887675018
       }
     ],
     "14.9 Exportação CSV da carteira": [
@@ -939,6 +1014,16 @@
         "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
         "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
         "timestamp": 1795841633995
+      },
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795887122287
+      },
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795887674529
       }
     ],
     "14.10 Paginação da tabela de ativos": [
@@ -946,6 +1031,16 @@
         "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
         "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
         "timestamp": 1795841634606
+      },
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795887679231
+      },
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795888477531
       }
     ],
     "14.11 Corrigir avisos do clippy e declarar versão mínima do Rust": [
@@ -953,6 +1048,16 @@
         "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
         "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
         "timestamp": 1795841635499
+      },
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795843047791
+      },
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795846260158
       }
     ],
     "14.12 CI, Dockerfile e compose da aplicação": [
@@ -960,6 +1065,16 @@
         "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
         "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
         "timestamp": 1795841636022
+      },
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795843048952
+      },
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795846260615
       }
     ],
     "14.13 Infraestrutura de testes mais robusta": [
@@ -967,6 +1082,16 @@
         "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
         "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
         "timestamp": 1795841636720
+      },
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795888481454
+      },
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795889376853
       }
     ],
     "14.14 Atualizar o README e a documentação de segurança": [
@@ -974,6 +1099,16 @@
         "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
         "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
         "timestamp": 1795841636870
+      },
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795889380862
+      },
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795890544161
       }
     ],
     "14.15 Checkpoint final da rodada e commit": [
@@ -981,6 +1116,11 @@
         "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
         "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
         "timestamp": 1795841638350
+      },
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795890628988
       }
     ]
   }

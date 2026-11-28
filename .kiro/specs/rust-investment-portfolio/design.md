@@ -14,7 +14,7 @@ O código é recriado no workspace como um novo projeto Cargo e evoluído de for
 | axum-extra | 0.12 (feature `cookie-signed`) | cookies assinados para a sessão |
 | askama | 0.15 (feature `derive`) | templates HTML server-side |
 | sqlx | 0.8 (features `macros`, `postgres`, `runtime-tokio`) | acesso a PostgreSQL |
-| jwt-simple | 0.12 | emissão e verificação do JWT da sessão |
+| jsonwebtoken | 10 (backend `rust_crypto`) | emissão e verificação do JWT da sessão |
 | password-auth | 1.0 | hash e verificação de senha (Argon2 por padrão) |
 | thiserror | 2.0 | tipos de erro da aplicação |
 | tracing / tracing-subscriber | 0.1 / 0.3 | logging estruturado |
