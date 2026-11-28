@@ -81,7 +81,7 @@ th, td { padding: 0.5rem; text-align: left; border-bottom: 1px solid #d9e0e6; }
 /* Dashboard */
 .dashboard-topo { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: space-between; }
 .dashboard-topo .usuario { display: flex; gap: 0.75rem; align-items: center; }
-.form-sair, .form-excluir { display: inline; margin: 0; }
+.form-sair { display: inline; margin: 0; }
 .cartoes { display: grid; grid-template-columns: 1fr; gap: 1rem; margin: 1rem 0; }
 .cartoes h2 { font-size: 1rem; margin: 0 0 0.5rem; }
 .cartoes .valor { font-size: 1.5rem; font-weight: 700; margin: 0; }

@@ -111,6 +111,62 @@ pub fn parse_ordenacao(param: Option<&str>) -> (CriterioOrdenacao, Option<&'stat
     }
 }
 
+/// Quantidade fixa de ativos por página do Dashboard.
+pub const TAMANHO_PAGINA: usize = 20;
+
+/// Mensagem exibida quando o parâmetro `pagina` não é um inteiro positivo.
+pub const AVISO_PAGINA_INVALIDA: &str =
+    "O número da página informado é inválido; exibindo a página 1.";
+
+/// Mensagem exibida quando `pagina` excede o total de páginas.
+pub const AVISO_PAGINA_FORA_DO_INTERVALO: &str =
+    "A página informada não existe; exibindo a página válida mais próxima.";
+
+/// Interpreta o parâmetro `pagina`. Ausente ou vazio: página 1, sem aviso.
+/// Não numérico, zero ou negativo: página 1 com aviso. Números muito grandes
+/// saturam em `usize::MAX` (tratados como fora do intervalo por [`paginar`]).
+pub fn parse_pagina(param: Option<&str>) -> (usize, Option<&'static str>) {
+    match param.map(str::trim) {
+        None | Some("") => (1, None),
+        Some(t) if t.chars().all(|c| c.is_ascii_digit()) => match t.parse::<usize>() {
+            Ok(0) => (1, Some(AVISO_PAGINA_INVALIDA)),
+            Ok(n) => (n, None),
+            Err(_) => (usize::MAX, None),
+        },
+        Some(_) => (1, Some(AVISO_PAGINA_INVALIDA)),
+    }
+}
+
+/// Resultado da paginação de uma lista.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Pagina<T> {
+    pub itens: Vec<T>,
+    /// Página efetivamente exibida, sempre em `[1, total_paginas]`.
+    pub pagina: usize,
+    /// Total de páginas (no mínimo 1, mesmo para lista vazia).
+    pub total_paginas: usize,
+    /// Aviso quando a página pedida estava fora do intervalo.
+    pub aviso: Option<&'static str>,
+}
+
+/// Fatia `itens` em páginas de `tamanho` (mínimo 1). Se `pagina` for 0 ou
+/// maior que o total, usa a página válida mais próxima, com aviso para
+/// `pagina > total`.
+pub fn paginar<T>(itens: Vec<T>, pagina: usize, tamanho: usize) -> Pagina<T> {
+    let tamanho = tamanho.max(1);
+    let total_paginas = itens.len().div_ceil(tamanho).max(1);
+    let efetiva = pagina.clamp(1, total_paginas);
+    let aviso = (pagina > total_paginas).then_some(AVISO_PAGINA_FORA_DO_INTERVALO);
+    let inicio = (efetiva - 1) * tamanho;
+    let itens = itens.into_iter().skip(inicio).take(tamanho).collect();
+    Pagina {
+        itens,
+        pagina: efetiva,
+        total_paginas,
+        aviso,
+    }
+}
+
 /// Interpreta o parâmetro de tipo. Ausente ou vazio: sem filtro, sem aviso.
 /// Valor inválido: filtro ignorado (`None`) com aviso.
 pub fn parse_tipo(param: Option<&str>) -> (Option<TipoAtivo>, Option<&'static str>) {
@@ -247,7 +303,10 @@ mod tests_ordenacao {
 
     #[test]
     fn ordena_por_valor_atual_com_indisponiveis_ao_final() {
-        let o = ordenar_ativos(calcular_resultados(amostra()), CriterioOrdenacao::ValorAtual);
+        let o = ordenar_ativos(
+            calcular_resultados(amostra()),
+            CriterioOrdenacao::ValorAtual,
+        );
         assert_eq!(nomes(&o), vec!["ddd", "Aaa", "bbb", "Ccc"]);
     }
 
@@ -270,7 +329,10 @@ mod tests_ordenacao {
 
     #[test]
     fn parse_ordenacao_valida_ausente_e_invalida() {
-        assert_eq!(parse_ordenacao(Some("valor_atual")), (CriterioOrdenacao::ValorAtual, None));
+        assert_eq!(
+            parse_ordenacao(Some("valor_atual")),
+            (CriterioOrdenacao::ValorAtual, None)
+        );
         assert_eq!(
             parse_ordenacao(Some("resultado_percentual")),
             (CriterioOrdenacao::ResultadoPercentual, None)
@@ -335,7 +397,10 @@ mod tests_resumo {
         assert_eq!(r.valor_total_investido, dec(300));
         assert_eq!(r.valor_total_atual, dec(200));
         assert_eq!(r.resultado_absoluto, dec(-100));
-        assert_eq!(r.resultado_percentual, Some(dec(-100) / dec(300) * dec(100)));
+        assert_eq!(
+            r.resultado_percentual,
+            Some(dec(-100) / dec(300) * dec(100))
+        );
         assert_eq!(r.totais_por_tipo[&TipoAtivo::Acao], dec(120));
         assert_eq!(r.totais_por_tipo[&TipoAtivo::Fii], dec(80));
         assert_eq!(r.ativos_sem_valor_atual, vec![c.id]);

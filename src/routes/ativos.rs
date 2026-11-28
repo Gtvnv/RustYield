@@ -11,16 +11,15 @@ use serde::Deserialize;
 use uuid::Uuid;
 
 use crate::app::AppState;
-use crate::auth::middleware::{validar_token_csrf, SessaoUsuario, UsuarioAutenticado};
 use crate::auth::middleware::gerar_token_csrf;
+use crate::auth::middleware::{validar_token_csrf, SessaoUsuario, UsuarioAutenticado};
 use crate::error::{AppError, ErrosValidacao};
 use crate::models::{Ativo, AtivoFormInput, TipoAtivo};
 use crate::repository::RepoError;
 use crate::validation::ativo::{validar_ativo, NomeAtivoExistente, MSG_NOME_DUPLICADO};
 
 const MSG_ATIVO_NAO_ENCONTRADO: &str = "Ativo não encontrado";
-const MSG_FALHA_PERSISTENCIA: &str =
-    "Não foi possível salvar o ativo. Tente novamente mais tarde.";
+const MSG_FALHA_PERSISTENCIA: &str = "Não foi possível salvar o ativo. Tente novamente mais tarde.";
 
 /// Rotas de ativos (todas protegidas por `UsuarioAutenticado`).
 pub fn router() -> Router<AppState> {
@@ -29,7 +28,10 @@ pub fn router() -> Router<AppState> {
         .route("/ativos", post(criar))
         .route("/ativos/{id}/editar", get(editar))
         .route("/ativos/{id}", post(atualizar))
-        .route("/ativos/{id}/excluir", post(excluir))
+        .route(
+            "/ativos/{id}/excluir",
+            get(confirmar_exclusao).post(excluir),
+        )
 }
 
 /// Formulário recebido: campos do ativo + token CSRF.
@@ -165,7 +167,10 @@ fn csrf_ok(sessao: &SessaoUsuario, state: &AppState, token: &str) -> Result<(), 
 fn existentes(ativos: &[Ativo]) -> Vec<NomeAtivoExistente> {
     ativos
         .iter()
-        .map(|a| NomeAtivoExistente { id: a.id, nome: a.nome.clone() })
+        .map(|a| NomeAtivoExistente {
+            id: a.id,
+            nome: a.nome.clone(),
+        })
         .collect()
 }
 
@@ -198,7 +203,13 @@ async fn criar(
         Ok(v) => v,
         Err(erros) => {
             let html = renderizar(
-                &sessao, &state, "Novo ativo", "/ativos".into(), input, (&erros).into(), None,
+                &sessao,
+                &state,
+                "Novo ativo",
+                "/ativos".into(),
+                input,
+                (&erros).into(),
+                None,
             )?;
             return Ok(Html(html).into_response());
         }
@@ -209,9 +220,15 @@ async fn criar(
         Err(e) => {
             let (erros, geral) = erros_de_persistencia(&e);
             let html = renderizar(
-                &sessao, &state, "Novo ativo", "/ativos".into(), input, erros, geral,
+                &sessao,
+                &state,
+                "Novo ativo",
+                "/ativos".into(),
+                input,
+                erros,
+                geral,
             )?;
-            Ok((axum::http::StatusCode::INTERNAL_SERVER_ERROR, Html(html)).into_response())
+            Ok((axum::http::StatusCode::SERVICE_UNAVAILABLE, Html(html)).into_response())
         }
     }
 }
@@ -220,7 +237,10 @@ async fn criar(
 fn erros_de_persistencia(e: &RepoError) -> (ErrosCampos, Option<&'static str>) {
     match e {
         RepoError::NomeAtivoDuplicado => (
-            ErrosCampos { nome: Some(MSG_NOME_DUPLICADO.to_string()), ..Default::default() },
+            ErrosCampos {
+                nome: Some(MSG_NOME_DUPLICADO.to_string()),
+                ..Default::default()
+            },
             None,
         ),
         outro => {
@@ -273,7 +293,13 @@ async fn atualizar(
         Ok(v) => v,
         Err(erros) => {
             let html = renderizar(
-                &sessao, &state, "Editar ativo", acao, input, (&erros).into(), None,
+                &sessao,
+                &state,
+                "Editar ativo",
+                acao,
+                input,
+                (&erros).into(),
+                None,
             )?;
             return Ok(Html(html).into_response());
         }
@@ -284,9 +310,39 @@ async fn atualizar(
         Err(e) => {
             let (erros, geral) = erros_de_persistencia(&e);
             let html = renderizar(&sessao, &state, "Editar ativo", acao, input, erros, geral)?;
-            Ok((axum::http::StatusCode::INTERNAL_SERVER_ERROR, Html(html)).into_response())
+            Ok((axum::http::StatusCode::SERVICE_UNAVAILABLE, Html(html)).into_response())
         }
     }
+}
+
+#[derive(Template)]
+#[template(path = "ativo_excluir.html")]
+struct ExcluirTemplate {
+    id: Uuid,
+    nome: String,
+    csrf_token: String,
+}
+
+/// Página de confirmação de exclusão (funciona sem JavaScript).
+async fn confirmar_exclusao(
+    State(state): State<AppState>,
+    UsuarioAutenticado(sessao): UsuarioAutenticado,
+    Path(id): Path<Uuid>,
+) -> Result<Html<String>, AppError> {
+    let ativo = state
+        .repo
+        .buscar_ativo(id, sessao.id)
+        .await?
+        .ok_or(AppError::NaoEncontrado(MSG_ATIVO_NAO_ENCONTRADO))?;
+    let csrf_token = gerar_token_csrf(&sessao.jwt, &state.config.jwt_secret)?;
+    ExcluirTemplate {
+        id,
+        nome: ativo.nome,
+        csrf_token,
+    }
+    .render()
+    .map(Html)
+    .map_err(|e| AppError::Interno(format!("falha ao renderizar confirmação: {e}")))
 }
 
 async fn excluir(
@@ -353,6 +409,9 @@ mod tests {
         async fn buscar_usuario_por_nome(&self, _: &str) -> Result<Option<Usuario>, RepoError> {
             unimplemented!()
         }
+        async fn buscar_usuario_por_id(&self, _: Uuid) -> Result<Option<Usuario>, RepoError> {
+            unimplemented!()
+        }
         async fn criar_ativo(&self, n: NovoAtivo) -> Result<Ativo, RepoError> {
             self.falha()?;
             let a = Ativo {
@@ -371,7 +430,14 @@ mod tests {
             Ok(a)
         }
         async fn listar_ativos_do_usuario(&self, u: Uuid) -> Result<Vec<Ativo>, RepoError> {
-            Ok(self.ativos.lock().unwrap().iter().filter(|a| a.user_id == u).cloned().collect())
+            Ok(self
+                .ativos
+                .lock()
+                .unwrap()
+                .iter()
+                .filter(|a| a.user_id == u)
+                .cloned()
+                .collect())
         }
         async fn buscar_ativo(&self, id: Uuid, u: Uuid) -> Result<Option<Ativo>, RepoError> {
             Ok(self
@@ -410,7 +476,12 @@ mod tests {
             Ok(v.len() != antes)
         }
         async fn nomes_ativos_do_usuario(&self, u: Uuid) -> Result<Vec<String>, RepoError> {
-            Ok(self.listar_ativos_do_usuario(u).await?.into_iter().map(|a| a.nome).collect())
+            Ok(self
+                .listar_ativos_do_usuario(u)
+                .await?
+                .into_iter()
+                .map(|a| a.nome)
+                .collect())
         }
     }
 
@@ -426,12 +497,17 @@ mod tests {
         let fake = Arc::new(Fake::default());
         let state = AppState::new(
             fake.clone(),
-            Config { database_url: "x".into(), jwt_secret: SEGREDO.into(), port: 80 },
+            Config {
+                database_url: "x".into(),
+                jwt_secret: SEGREDO.into(),
+                port: 80,
+                cookie_secure: false,
+            },
         );
         let user = Uuid::new_v4();
         let jwt = emitir_jwt(user, SEGREDO).unwrap();
         let resp = SignedCookieJar::new(state.key.clone())
-            .add(criar_cookie_sessao(&jwt))
+            .add(criar_cookie_sessao(&jwt, false))
             .into_response();
         let cookie = resp
             .headers()
@@ -444,10 +520,22 @@ mod tests {
             .unwrap()
             .to_string();
         let csrf = gerar_token_csrf(&jwt, SEGREDO).unwrap();
-        Ctx { fake, state, user, cookie, csrf }
+        Ctx {
+            fake,
+            state,
+            user,
+            cookie,
+            csrf,
+        }
     }
 
-    async fn chamar(c: &Ctx, metodo: &str, uri: &str, corpo: Option<String>, logado: bool) -> Response {
+    async fn chamar(
+        c: &Ctx,
+        metodo: &str,
+        uri: &str,
+        corpo: Option<String>,
+        logado: bool,
+    ) -> Response {
         let mut req = Request::builder().method(metodo).uri(uri);
         if logado {
             req = req.header(header::COOKIE, &c.cookie);
@@ -456,7 +544,9 @@ mod tests {
             req = req.header(header::CONTENT_TYPE, "application/x-www-form-urlencoded");
         }
         let app = router().with_state(c.state.clone());
-        app.oneshot(req.body(Body::from(corpo.unwrap_or_default())).unwrap()).await.unwrap()
+        app.oneshot(req.body(Body::from(corpo.unwrap_or_default())).unwrap())
+            .await
+            .unwrap()
     }
 
     async fn texto(r: Response) -> String {
@@ -509,7 +599,13 @@ mod tests {
         for t in TipoAtivo::TODOS {
             assert!(h.contains(&format!("<option value=\"{}\"", t.como_texto())));
         }
-        for campo in ["nome", "quantidade", "preco_medio", "valor_atual", "data_aquisicao"] {
+        for campo in [
+            "nome",
+            "quantidade",
+            "preco_medio",
+            "valor_atual",
+            "data_aquisicao",
+        ] {
             assert!(h.contains(&format!("name=\"{campo}\"")));
         }
     }
@@ -517,7 +613,14 @@ mod tests {
     #[tokio::test]
     async fn criar_valido_associa_ao_usuario_e_redireciona() {
         let c = ctx();
-        let r = chamar(&c, "POST", "/ativos", Some(corpo_form(&c.csrf, "PETR4")), true).await;
+        let r = chamar(
+            &c,
+            "POST",
+            "/ativos",
+            Some(corpo_form(&c.csrf, "PETR4")),
+            true,
+        )
+        .await;
         assert_eq!(r.status(), StatusCode::SEE_OTHER);
         assert_eq!(destino(&r), "/?sucesso=criado");
         let v = c.fake.ativos.lock().unwrap();
@@ -562,7 +665,14 @@ mod tests {
     async fn nome_duplicado_vira_erro_no_campo_nome() {
         let c = ctx();
         semear(&c, c.user, "PETR4");
-        let r = chamar(&c, "POST", "/ativos", Some(corpo_form(&c.csrf, "petr4")), true).await;
+        let r = chamar(
+            &c,
+            "POST",
+            "/ativos",
+            Some(corpo_form(&c.csrf, "petr4")),
+            true,
+        )
+        .await;
         assert_eq!(r.status(), StatusCode::OK);
         assert!(texto(r).await.contains(MSG_NOME_DUPLICADO));
     }
@@ -571,7 +681,15 @@ mod tests {
     async fn falha_de_persistencia_reexibe_com_mensagem_geral() {
         let c = ctx();
         *c.fake.falhar.lock().unwrap() = true;
-        let r = chamar(&c, "POST", "/ativos", Some(corpo_form(&c.csrf, "PETR4")), true).await;
+        let r = chamar(
+            &c,
+            "POST",
+            "/ativos",
+            Some(corpo_form(&c.csrf, "PETR4")),
+            true,
+        )
+        .await;
+        assert_eq!(r.status(), axum::http::StatusCode::SERVICE_UNAVAILABLE);
         let h = texto(r).await;
         assert!(h.contains(MSG_FALHA_PERSISTENCIA));
         assert!(h.contains("value=\"PETR4\""));
@@ -590,10 +708,20 @@ mod tests {
         assert!(h.contains(&format!("action=\"/ativos/{}\"", a.id)));
 
         // Mantém o próprio nome (não é duplicidade) e altera outros campos.
-        let r = chamar(&c, "POST", &format!("/ativos/{}", a.id), Some(corpo_form(&c.csrf, "VALE3")), true).await;
+        let r = chamar(
+            &c,
+            "POST",
+            &format!("/ativos/{}", a.id),
+            Some(corpo_form(&c.csrf, "VALE3")),
+            true,
+        )
+        .await;
         assert_eq!(r.status(), StatusCode::SEE_OTHER);
         assert_eq!(destino(&r), "/?sucesso=atualizado");
-        assert_eq!(c.fake.ativos.lock().unwrap()[0].quantidade, Decimal::new(105, 1));
+        assert_eq!(
+            c.fake.ativos.lock().unwrap()[0].quantidade,
+            Decimal::new(105, 1)
+        );
     }
 
     #[tokio::test]
@@ -606,9 +734,23 @@ mod tests {
             let r = chamar(&c, "GET", &format!("/ativos/{id}/editar"), None, true).await;
             assert_eq!(r.status(), StatusCode::NOT_FOUND);
             corpos.push(texto(r).await);
-            let r = chamar(&c, "POST", &format!("/ativos/{id}"), Some(corpo_form(&c.csrf, "X")), true).await;
+            let r = chamar(
+                &c,
+                "POST",
+                &format!("/ativos/{id}"),
+                Some(corpo_form(&c.csrf, "X")),
+                true,
+            )
+            .await;
             assert_eq!(r.status(), StatusCode::NOT_FOUND);
-            let r = chamar(&c, "POST", &format!("/ativos/{id}/excluir"), Some(format!("csrf_token={}", c.csrf)), true).await;
+            let r = chamar(
+                &c,
+                "POST",
+                &format!("/ativos/{id}/excluir"),
+                Some(format!("csrf_token={}", c.csrf)),
+                true,
+            )
+            .await;
             assert_eq!(r.status(), StatusCode::NOT_FOUND);
             assert!(texto(r).await.contains("Ativo não encontrado"));
         }
@@ -617,17 +759,68 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn confirmacao_de_exclusao_exibe_nome_escapado_e_formulario() {
+        let c = ctx();
+        let a = semear(&c, c.user, "<b>VALE3</b>");
+        let r = chamar(&c, "GET", &format!("/ativos/{}/excluir", a.id), None, true).await;
+        assert_eq!(r.status(), StatusCode::OK);
+        let h = texto(r).await;
+        assert!(!h.contains("<b>VALE3</b>"));
+        assert!(h.contains("&#60;b&#62;VALE3") || h.contains("&lt;b&gt;VALE3"));
+        assert!(h.contains(&format!("action=\"/ativos/{}/excluir\"", a.id)));
+        assert!(h.contains(&format!("name=\"csrf_token\" value=\"{}\"", c.csrf)));
+        assert!(h.contains("Cancelar"));
+        assert_eq!(c.fake.ativos.lock().unwrap().len(), 1);
+    }
+
+    #[tokio::test]
+    async fn confirmacao_de_exclusao_404_igual_para_inexistente_e_alheio() {
+        let c = ctx();
+        let alheio = semear(&c, Uuid::new_v4(), "ALHEIO");
+        let mut corpos = Vec::new();
+        for id in [alheio.id, Uuid::new_v4()] {
+            let r = chamar(&c, "GET", &format!("/ativos/{id}/excluir"), None, true).await;
+            assert_eq!(r.status(), StatusCode::NOT_FOUND);
+            corpos.push(texto(r).await);
+        }
+        assert_eq!(corpos[0], corpos[1]);
+        let r = chamar(
+            &c,
+            "GET",
+            &format!("/ativos/{}/excluir", alheio.id),
+            None,
+            false,
+        )
+        .await;
+        assert_eq!(r.status(), StatusCode::SEE_OTHER);
+    }
+
+    #[tokio::test]
     async fn excluir_sucesso_e_falha() {
         let c = ctx();
         let a = semear(&c, c.user, "VALE3");
         let corpo = format!("csrf_token={}", c.csrf);
         *c.fake.falhar.lock().unwrap() = true;
-        let r = chamar(&c, "POST", &format!("/ativos/{}/excluir", a.id), Some(corpo.clone()), true).await;
+        let r = chamar(
+            &c,
+            "POST",
+            &format!("/ativos/{}/excluir", a.id),
+            Some(corpo.clone()),
+            true,
+        )
+        .await;
         assert_eq!(destino(&r), "/?erro=falha_persistencia");
         assert_eq!(c.fake.ativos.lock().unwrap().len(), 1);
 
         *c.fake.falhar.lock().unwrap() = false;
-        let r = chamar(&c, "POST", &format!("/ativos/{}/excluir", a.id), Some(corpo), true).await;
+        let r = chamar(
+            &c,
+            "POST",
+            &format!("/ativos/{}/excluir", a.id),
+            Some(corpo),
+            true,
+        )
+        .await;
         assert_eq!(destino(&r), "/?sucesso=excluido");
         assert!(c.fake.ativos.lock().unwrap().is_empty());
     }

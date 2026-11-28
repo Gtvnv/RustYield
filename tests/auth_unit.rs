@@ -1,7 +1,7 @@
 //! Testes unitários da API pública de autenticação e CSRF.
 //! Validates: Requirements 3.7, 3.9, 11.5, 11.7
 
-use jwt_simple::prelude::*;
+use jsonwebtoken::{encode, Algorithm, EncodingKey, Header};
 use rustyield::auth::middleware::{gerar_token_csrf, validar_token_csrf};
 use rustyield::auth::{emitir_jwt, hash_senha, verificar_jwt, verificar_senha, AuthError};
 use rustyield::error::AppError;
@@ -51,7 +51,10 @@ fn jwt_com_assinatura_adulterada_e_rejeitado() {
     // Altera o primeiro caractere da assinatura (o último contém bits de padding).
     let mut chars: Vec<char> = assinatura.chars().collect();
     chars[0] = if chars[0] == 'A' { 'B' } else { 'A' };
-    let adulterado = format!("{cabecalho_payload}.{}", chars.into_iter().collect::<String>());
+    let adulterado = format!(
+        "{cabecalho_payload}.{}",
+        chars.into_iter().collect::<String>()
+    );
     assert!(verificar_jwt(&adulterado, SEGREDO).is_err());
     // Segredo diferente também invalida a assinatura.
     assert!(verificar_jwt(&token, "outro-segredo-completamente-diferente").is_err());
@@ -61,21 +64,21 @@ fn jwt_com_assinatura_adulterada_e_rejeitado() {
 fn jwt_expirado_e_rejeitado() {
     let id = Uuid::new_v4();
     let iat = agora() - 86_400 - 60;
-    let claims = JWTClaims {
-        issued_at: Some(Duration::from_secs(iat)),
-        expires_at: Some(Duration::from_secs(iat + 86_400)),
-        invalid_before: None,
-        issuer: None,
-        subject: Some(id.to_string()),
-        audiences: None,
-        jwt_id: None,
-        nonce: None,
-        custom: NoCustomClaims {},
+    let claims = rustyield::auth::Claims {
+        sub: id,
+        exp: iat + 86_400,
+        iat,
     };
-    let token = HS256Key::from_bytes(SEGREDO.as_bytes())
-        .authenticate(claims)
-        .unwrap();
-    assert_eq!(verificar_jwt(&token, SEGREDO), Err(AuthError::TokenExpirado));
+    let token = encode(
+        &Header::new(Algorithm::HS256),
+        &claims,
+        &EncodingKey::from_secret(SEGREDO.as_bytes()),
+    )
+    .unwrap();
+    assert_eq!(
+        verificar_jwt(&token, SEGREDO),
+        Err(AuthError::TokenExpirado)
+    );
 }
 
 #[test]

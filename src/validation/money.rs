@@ -30,8 +30,12 @@ impl ErroParse {
     pub fn mensagem(&self) -> &'static str {
         match self {
             ErroParse::Vazio => "O campo é obrigatório.",
-            ErroParse::FormatoInvalido => "Informe um número válido, usando apenas dígitos e um separador decimal.",
-            ErroParse::MultiplosSeparadores => "Use apenas um separador decimal (vírgula ou ponto).",
+            ErroParse::FormatoInvalido => {
+                "Informe um número válido, usando apenas dígitos e um separador decimal."
+            }
+            ErroParse::MultiplosSeparadores => {
+                "Use apenas um separador decimal (vírgula ou ponto)."
+            }
             ErroParse::CasasDecimaisExcedidas => "O número de casas decimais excede o permitido.",
             ErroParse::Negativo => "O valor não pode ser negativo.",
             ErroParse::ForaDaFaixa => "O valor está fora da faixa permitida (0 a 999.999.999,99).",
@@ -86,7 +90,10 @@ fn separar(texto: &str) -> Result<(&str, &str), ErroParse> {
     if separadores > 1 {
         return Err(ErroParse::MultiplosSeparadores);
     }
-    if !t.chars().all(|c| c.is_ascii_digit() || c == ',' || c == '.') {
+    if !t
+        .chars()
+        .all(|c| c.is_ascii_digit() || c == ',' || c == '.')
+    {
         return Err(ErroParse::FormatoInvalido);
     }
     let (inteiros, fracao) = match t.find([',', '.']) {
@@ -139,7 +146,9 @@ pub fn parse_formatado(texto: &str) -> Result<Decimal, ErroParse> {
         return Err(ErroParse::FormatoInvalido);
     }
     let grupos: Vec<&str> = inteiros.split('.').collect();
-    let valido = grupos.iter().all(|g| !g.is_empty() && g.chars().all(|c| c.is_ascii_digit()))
+    let valido = grupos
+        .iter()
+        .all(|g| !g.is_empty() && g.chars().all(|c| c.is_ascii_digit()))
         && grupos[0].len() <= 3
         && grupos[1..].iter().all(|g| g.len() == 3);
     if !valido {
@@ -176,26 +185,59 @@ mod tests {
     #[test]
     fn campo_rejeita_invalidos() {
         assert_eq!(parse_campo_formulario("  ", 2), Err(ErroParse::Vazio));
-        assert_eq!(parse_campo_formulario("abc", 2), Err(ErroParse::FormatoInvalido));
-        assert_eq!(parse_campo_formulario("R$ 1", 2), Err(ErroParse::FormatoInvalido));
-        assert_eq!(parse_campo_formulario("1.234,56", 2), Err(ErroParse::MultiplosSeparadores));
-        assert_eq!(parse_campo_formulario("1,234", 2), Err(ErroParse::CasasDecimaisExcedidas));
+        assert_eq!(
+            parse_campo_formulario("abc", 2),
+            Err(ErroParse::FormatoInvalido)
+        );
+        assert_eq!(
+            parse_campo_formulario("R$ 1", 2),
+            Err(ErroParse::FormatoInvalido)
+        );
+        assert_eq!(
+            parse_campo_formulario("1.234,56", 2),
+            Err(ErroParse::MultiplosSeparadores)
+        );
+        assert_eq!(
+            parse_campo_formulario("1,234", 2),
+            Err(ErroParse::CasasDecimaisExcedidas)
+        );
         assert_eq!(parse_campo_formulario("-1", 2), Err(ErroParse::Negativo));
-        assert_eq!(parse_campo_formulario("1000000000", 2), Err(ErroParse::ForaDaFaixa));
-        assert_eq!(parse_campo_formulario("1,", 2), Err(ErroParse::FormatoInvalido));
-        assert_eq!(parse_campo_formulario(",5", 2), Err(ErroParse::FormatoInvalido));
+        assert_eq!(
+            parse_campo_formulario("1000000000", 2),
+            Err(ErroParse::ForaDaFaixa)
+        );
+        assert_eq!(
+            parse_campo_formulario("1,", 2),
+            Err(ErroParse::FormatoInvalido)
+        );
+        assert_eq!(
+            parse_campo_formulario(",5", 2),
+            Err(ErroParse::FormatoInvalido)
+        );
     }
 
     #[test]
     fn campo_aceita_limite_superior() {
-        assert_eq!(parse_campo_formulario("999999999,99", 2), Ok(d("999999999.99")));
+        assert_eq!(
+            parse_campo_formulario("999999999,99", 2),
+            Ok(d("999999999.99"))
+        );
     }
 
     #[test]
     fn quantidade_respeita_limites() {
-        assert_eq!(parse_quantidade("123456789012,12345678"), Ok(d("123456789012.12345678")));
-        assert_eq!(parse_quantidade("1234567890123"), Err(ErroParse::QuantidadeForaDosLimites));
-        assert_eq!(parse_quantidade("1,123456789"), Err(ErroParse::QuantidadeForaDosLimites));
+        assert_eq!(
+            parse_quantidade("123456789012,12345678"),
+            Ok(d("123456789012.12345678"))
+        );
+        assert_eq!(
+            parse_quantidade("1234567890123"),
+            Err(ErroParse::QuantidadeForaDosLimites)
+        );
+        assert_eq!(
+            parse_quantidade("1,123456789"),
+            Err(ErroParse::QuantidadeForaDosLimites)
+        );
         let msg = ErroParse::QuantidadeForaDosLimites.mensagem();
         assert!(msg.contains("12 dígitos inteiros") && msg.contains("8 casas decimais"));
     }

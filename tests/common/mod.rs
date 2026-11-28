@@ -124,10 +124,7 @@ fn texto_decimal(inteiro: u64, casas: u32, frac: u64, sep: char) -> String {
     if casas == 0 {
         return inteiro.to_string();
     }
-    format!(
-        "{inteiro}{sep}{frac:0width$}",
-        width = casas as usize
-    )
+    format!("{inteiro}{sep}{frac:0width$}", width = casas as usize)
 }
 
 /// Texto válido de `v` (escala até 2) com vírgula ou ponto como separador decimal.
@@ -147,9 +144,8 @@ pub fn texto_malformado(max_casas: u32) -> impl Strategy<Value = String> {
     // Múltiplos separadores (milhar + decimal, ou repetidos).
     let multiplos = (1u32..=999, 0u32..=999, 0u32..=999, sep.clone(), sep.clone())
         .prop_map(|(a, b, c, s1, s2)| format!("{a}{s1}{b:03}{s2}{c:03}"));
-    let milhar_e_decimal = (1u32..=999, 0u32..=999, 0u32..=99).prop_map(|(a, b, c)| {
-        format!("{a}.{b:03},{c:02}")
-    });
+    let milhar_e_decimal =
+        (1u32..=999, 0u32..=999, 0u32..=99).prop_map(|(a, b, c)| format!("{a}.{b:03},{c:02}"));
 
     // Caracteres inválidos inseridos em um número.
     let invalidos = (

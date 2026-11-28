@@ -2,8 +2,10 @@
 //!
 //! - Lê `TEST_DATABASE_URL` (fallback: `DATABASE_URL`).
 //! - Aplica as migrações, limpa as tabelas e monta o router da aplicação.
-//! - Serializa os testes que compartilham o banco com um `Mutex` assíncrono global
-//!   (testes de binários diferentes já rodam em série pelo cargo).
+//! - Serializa os testes que compartilham o banco com um `pg_advisory_lock` de sessão,
+//!   mantido por uma conexão dedicada enquanto o `TestApp` viver. Vale entre threads e
+//!   entre processos (execuções simultâneas de `cargo test` no mesmo banco).
+//!   Ao descartar o `TestApp` a conexão fecha e o servidor libera o lock.
 //! - Falha de conexão ou de configuração faz o teste dar panic (sem skip silencioso).
 #![allow(dead_code)]
 
@@ -14,8 +16,7 @@ use axum::{
     http::{header, Request, Response, StatusCode},
     Router,
 };
-use sqlx::PgPool;
-use tokio::sync::{Mutex, MutexGuard};
+use sqlx::{Connection, PgConnection, PgPool};
 use tower::ServiceExt;
 
 use rustyield::app::{criar_router, AppState};
@@ -25,14 +26,19 @@ use rustyield::repository::{criar_pool, executar_migracoes, RepositorioPg};
 /// Segredo usado nos testes de integração.
 pub const JWT_SECRET_TESTE: &str = "segredo-de-teste-de-integracao-com-tamanho-suficiente";
 
-static LOCK_BANCO: Mutex<()> = Mutex::const_new(());
+/// Chave do advisory lock que serializa o uso do banco de testes.
+const CHAVE_LOCK_BANCO: i64 = 0x5255_5354_5949_4C44;
 
 /// URL do banco de testes: `TEST_DATABASE_URL`, com fallback para `DATABASE_URL`.
 pub fn url_banco_teste() -> String {
     std::env::var("TEST_DATABASE_URL")
         .ok()
         .filter(|v| !v.trim().is_empty())
-        .or_else(|| std::env::var("DATABASE_URL").ok().filter(|v| !v.trim().is_empty()))
+        .or_else(|| {
+            std::env::var("DATABASE_URL")
+                .ok()
+                .filter(|v| !v.trim().is_empty())
+        })
         .expect("defina TEST_DATABASE_URL (ou DATABASE_URL) para os testes de integração")
 }
 
@@ -47,7 +53,9 @@ pub struct Resposta {
 impl Resposta {
     /// Valor do cabeçalho `Location`, se houver.
     pub fn location(&self) -> Option<&str> {
-        self.headers.get(header::LOCATION).and_then(|v| v.to_str().ok())
+        self.headers
+            .get(header::LOCATION)
+            .and_then(|v| v.to_str().ok())
     }
 
     /// Primeiro `Set-Cookie` com o nome dado e valor não vazio, no formato `nome=valor`.
@@ -66,14 +74,22 @@ impl Resposta {
 pub struct TestApp {
     pub pool: PgPool,
     pub router: Router,
-    _guard: MutexGuard<'static, ()>,
+    /// Conexão dedicada que segura o advisory lock de sessão; fechá-la libera o lock.
+    _conexao_lock: PgConnection,
 }
 
 impl TestApp {
     /// Conecta, migra, limpa as tabelas e monta o router.
     pub async fn novo() -> Self {
-        let guard = LOCK_BANCO.lock().await;
         let url = url_banco_teste();
+        let mut conexao_lock = PgConnection::connect(&url)
+            .await
+            .unwrap_or_else(|e| panic!("falha ao conectar para o lock do banco de testes: {e}"));
+        sqlx::query("SELECT pg_advisory_lock($1)")
+            .bind(CHAVE_LOCK_BANCO)
+            .execute(&mut conexao_lock)
+            .await
+            .unwrap_or_else(|e| panic!("falha ao obter o advisory lock: {e}"));
         let pool = criar_pool(&url)
             .await
             .unwrap_or_else(|e| panic!("falha ao conectar ao banco de testes: {e}"));
@@ -89,15 +105,25 @@ impl TestApp {
             database_url: url,
             jwt_secret: JWT_SECRET_TESTE.to_string(),
             port: 8080,
+            cookie_secure: false,
         };
         let repo = Arc::new(RepositorioPg::new(pool.clone()));
         let router = criar_router(AppState::new(repo, config));
-        Self { pool, router, _guard: guard }
+        Self {
+            pool,
+            router,
+            _conexao_lock: conexao_lock,
+        }
     }
 
     /// Envia uma requisição ao router (`oneshot`) e lê o corpo.
     pub async fn enviar(&self, req: Request<Body>) -> Resposta {
-        let r: Response<Body> = self.router.clone().oneshot(req).await.expect("router falhou");
+        let r: Response<Body> = self
+            .router
+            .clone()
+            .oneshot(req)
+            .await
+            .expect("router falhou");
         let (partes, corpo) = r.into_parts();
         let bytes = to_bytes(corpo, usize::MAX).await.expect("corpo ilegível");
         Resposta {
@@ -124,7 +150,8 @@ impl TestApp {
         campos: &[(&str, &str)],
         cookie: Option<&str>,
     ) -> Resposta {
-        self.post_form_bruto(uri, &codificar_form(campos), cookie).await
+        self.post_form_bruto(uri, &codificar_form(campos), cookie)
+            .await
     }
 
     /// POST com corpo de formulário já codificado.
@@ -136,7 +163,8 @@ impl TestApp {
         if let Some(c) = cookie {
             b = b.header(header::COOKIE, c);
         }
-        self.enviar(b.body(Body::from(corpo.to_owned())).unwrap()).await
+        self.enviar(b.body(Body::from(corpo.to_owned())).unwrap())
+            .await
     }
 
     /// Cadastra um usuário (senha e confirmação iguais); exige o redirecionamento para /login.
@@ -144,11 +172,20 @@ impl TestApp {
         let r = self
             .post_form(
                 "/cadastro",
-                &[("nome_usuario", nome), ("senha", senha), ("confirmacao_senha", senha)],
+                &[
+                    ("nome_usuario", nome),
+                    ("senha", senha),
+                    ("confirmacao_senha", senha),
+                ],
                 None,
             )
             .await;
-        assert_eq!(r.status, StatusCode::SEE_OTHER, "cadastro falhou: {}", r.corpo);
+        assert_eq!(
+            r.status,
+            StatusCode::SEE_OTHER,
+            "cadastro falhou: {}",
+            r.corpo
+        );
         assert_eq!(r.location(), Some("/login"));
     }
 
@@ -170,7 +207,12 @@ impl TestApp {
     /// Abre `/ativos/novo` com a sessão e extrai o token CSRF.
     pub async fn obter_csrf(&self, cookie: &str) -> String {
         let r = self.get("/ativos/novo", Some(cookie)).await;
-        assert_eq!(r.status, StatusCode::OK, "GET /ativos/novo falhou: {}", r.corpo);
+        assert_eq!(
+            r.status,
+            StatusCode::OK,
+            "GET /ativos/novo falhou: {}",
+            r.corpo
+        );
         extrair_csrf(&r.corpo).expect("campo csrf_token não encontrado no HTML")
     }
 }
@@ -199,7 +241,9 @@ fn pct(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     for b in s.bytes() {
         match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(b as char),
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                out.push(b as char)
+            }
             _ => out.push_str(&format!("%{b:02X}")),
         }
     }

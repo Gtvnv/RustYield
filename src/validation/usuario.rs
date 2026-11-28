@@ -45,7 +45,10 @@ pub fn validar_cadastro_usuario(input: &NovoUsuarioInput) -> Result<(), ErrosVal
 pub fn validar_login(input: &LoginInput) -> Result<(), ErrosValidacao> {
     let mut erros = ErrosValidacao::novo();
 
-    for (campo, valor) in [("nome_usuario", &input.nome_usuario), ("senha", &input.senha)] {
+    for (campo, valor) in [
+        ("nome_usuario", &input.nome_usuario),
+        ("senha", &input.senha),
+    ] {
         let tam = valor.chars().count();
         if tam == 0 || tam > LOGIN_MAX {
             erros.adicionar(campo, MENSAGEM_LOGIN_INVALIDO);
@@ -123,6 +126,9 @@ mod tests {
         assert!(e.0.iter().all(|x| x.mensagem == MENSAGEM_LOGIN_INVALIDO));
 
         let e = validar_login(&login("ana", "")).unwrap_err();
-        assert_eq!(e.mensagem_do_campo("senha"), Some("Usuário ou senha inválidos"));
+        assert_eq!(
+            e.mensagem_do_campo("senha"),
+            Some("Usuário ou senha inválidos")
+        );
     }
 }

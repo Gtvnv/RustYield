@@ -4,6 +4,7 @@ pub mod config;
 pub mod error;
 pub mod finance;
 pub mod models;
+pub mod ratelimit;
 pub mod repository;
 pub mod routes;
 pub mod validation;

@@ -4,7 +4,9 @@ pub mod middleware;
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use jwt_simple::prelude::*;
+use jsonwebtoken::errors::ErrorKind;
+use jsonwebtoken::{decode, encode, Algorithm, DecodingKey, EncodingKey, Header, Validation};
+use serde::{Deserialize, Serialize};
 use thiserror::Error;
 use uuid::Uuid;
 
@@ -23,7 +25,7 @@ pub enum AuthError {
 }
 
 /// Claims do JWT de sessão. `exp` e `iat` em segundos desde a epoch Unix.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Claims {
     pub sub: Uuid,
     pub exp: u64,
@@ -53,51 +55,37 @@ pub fn emitir_jwt(user_id: Uuid, segredo: &str) -> Result<String, AuthError> {
 }
 
 fn emitir_jwt_em(user_id: Uuid, segredo: &str, iat: u64) -> Result<String, AuthError> {
-    let chave = HS256Key::from_bytes(segredo.as_bytes());
-    let claims = JWTClaims {
-        issued_at: Some(Duration::from_secs(iat)),
-        expires_at: Some(Duration::from_secs(iat + JWT_VALIDADE_SEGUNDOS)),
-        invalid_before: None,
-        issuer: None,
-        subject: Some(user_id.to_string()),
-        audiences: None,
-        jwt_id: None,
-        nonce: None,
-        custom: NoCustomClaims {},
+    let claims = Claims {
+        sub: user_id,
+        exp: iat + JWT_VALIDADE_SEGUNDOS,
+        iat,
     };
-    chave
-        .authenticate(claims)
-        .map_err(|e| AuthError::Emissao(e.to_string()))
+    encode(
+        &Header::new(Algorithm::HS256),
+        &claims,
+        &EncodingKey::from_secret(segredo.as_bytes()),
+    )
+    .map_err(|e| AuthError::Emissao(e.to_string()))
 }
 
 /// Verifica assinatura, expiração e formato do token.
 pub fn verificar_jwt(token: &str, segredo: &str) -> Result<Claims, AuthError> {
-    let chave = HS256Key::from_bytes(segredo.as_bytes());
-    let opcoes = VerificationOptions {
-        time_tolerance: Some(Duration::from_secs(0)),
-        accept_future: true,
-        ..Default::default()
-    };
-    let claims = chave
-        .verify_token::<NoCustomClaims>(token, Some(opcoes))
-        .map_err(|e| {
-            if e.to_string().to_lowercase().contains("expired") {
-                AuthError::TokenExpirado
-            } else {
-                AuthError::TokenInvalido
-            }
-        })?;
-
-    let sub = claims
-        .subject
-        .as_deref()
-        .and_then(|s| Uuid::parse_str(s).ok())
-        .ok_or(AuthError::TokenInvalido)?;
-    let iat = claims.issued_at.ok_or(AuthError::TokenInvalido)?.as_secs();
-    let exp = claims.expires_at.ok_or(AuthError::TokenInvalido)?.as_secs();
-    Ok(Claims { sub, exp, iat })
+    let mut validacao = Validation::new(Algorithm::HS256);
+    validacao.leeway = 0;
+    validacao.validate_exp = true;
+    validacao.validate_nbf = false;
+    validacao.set_required_spec_claims(&["exp", "sub"]);
+    decode::<Claims>(
+        token,
+        &DecodingKey::from_secret(segredo.as_bytes()),
+        &validacao,
+    )
+    .map(|dados| dados.claims)
+    .map_err(|e| match e.kind() {
+        ErrorKind::ExpiredSignature => AuthError::TokenExpirado,
+        _ => AuthError::TokenInvalido,
+    })
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;

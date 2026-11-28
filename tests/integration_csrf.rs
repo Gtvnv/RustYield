@@ -46,7 +46,9 @@ async fn nome_e_id(app: &TestApp) -> (String, String) {
 
 /// Cria um ativo com token válido e devolve o id.
 async fn semear(app: &TestApp, cookie: &str, csrf: &str, nome: &str) -> String {
-    let r = app.post_form("/ativos", &campos(Some(csrf), nome), Some(cookie)).await;
+    let r = app
+        .post_form("/ativos", &campos(Some(csrf), nome), Some(cookie))
+        .await;
     assert_eq!(r.status, StatusCode::SEE_OTHER, "{}", r.corpo);
     nome_e_id(app).await.1
 }
@@ -58,11 +60,17 @@ async fn criacao_sem_token_ou_com_token_alterado_retorna_403() {
     let csrf = app.obter_csrf(&cookie).await;
     let alterado = adulterar(&csrf);
 
-    let sem = app.post_form("/ativos", &campos(None, "PETR4"), Some(&cookie)).await;
+    let sem = app
+        .post_form("/ativos", &campos(None, "PETR4"), Some(&cookie))
+        .await;
     assert_eq!(sem.status, StatusCode::FORBIDDEN);
-    let vazio = app.post_form("/ativos", &campos(Some(""), "PETR4"), Some(&cookie)).await;
+    let vazio = app
+        .post_form("/ativos", &campos(Some(""), "PETR4"), Some(&cookie))
+        .await;
     assert_eq!(vazio.status, StatusCode::FORBIDDEN);
-    let alt = app.post_form("/ativos", &campos(Some(&alterado), "PETR4"), Some(&cookie)).await;
+    let alt = app
+        .post_form("/ativos", &campos(Some(&alterado), "PETR4"), Some(&cookie))
+        .await;
     assert_eq!(alt.status, StatusCode::FORBIDDEN);
 
     assert_eq!(contar(&app).await, 0);
@@ -74,7 +82,9 @@ async fn criacao_com_token_valido_persiste() {
     let cookie = app.cadastrar_e_logar("CsrfOk", "senha-segura-123").await;
     let csrf = app.obter_csrf(&cookie).await;
 
-    let r = app.post_form("/ativos", &campos(Some(&csrf), "PETR4"), Some(&cookie)).await;
+    let r = app
+        .post_form("/ativos", &campos(Some(&csrf), "PETR4"), Some(&cookie))
+        .await;
     assert_eq!(r.status, StatusCode::SEE_OTHER);
     assert_eq!(r.location(), Some("/?sucesso=criado"));
     assert_eq!(contar(&app).await, 1);
@@ -83,15 +93,21 @@ async fn criacao_com_token_valido_persiste() {
 #[tokio::test]
 async fn edicao_sem_token_ou_com_token_alterado_retorna_403_e_nao_altera() {
     let app = TestApp::novo().await;
-    let cookie = app.cadastrar_e_logar("CsrfEditar", "senha-segura-123").await;
+    let cookie = app
+        .cadastrar_e_logar("CsrfEditar", "senha-segura-123")
+        .await;
     let csrf = app.obter_csrf(&cookie).await;
     let id = semear(&app, &cookie, &csrf, "VALE3").await;
     let uri = format!("/ativos/{id}");
     let alterado = adulterar(&csrf);
 
-    let sem = app.post_form(&uri, &campos(None, "Alterado"), Some(&cookie)).await;
+    let sem = app
+        .post_form(&uri, &campos(None, "Alterado"), Some(&cookie))
+        .await;
     assert_eq!(sem.status, StatusCode::FORBIDDEN);
-    let alt = app.post_form(&uri, &campos(Some(&alterado), "Alterado"), Some(&cookie)).await;
+    let alt = app
+        .post_form(&uri, &campos(Some(&alterado), "Alterado"), Some(&cookie))
+        .await;
     assert_eq!(alt.status, StatusCode::FORBIDDEN);
 
     assert_eq!(contar(&app).await, 1);
@@ -101,12 +117,18 @@ async fn edicao_sem_token_ou_com_token_alterado_retorna_403_e_nao_altera() {
 #[tokio::test]
 async fn edicao_com_token_valido_altera() {
     let app = TestApp::novo().await;
-    let cookie = app.cadastrar_e_logar("CsrfEditarOk", "senha-segura-123").await;
+    let cookie = app
+        .cadastrar_e_logar("CsrfEditarOk", "senha-segura-123")
+        .await;
     let csrf = app.obter_csrf(&cookie).await;
     let id = semear(&app, &cookie, &csrf, "VALE3").await;
 
     let r = app
-        .post_form(&format!("/ativos/{id}"), &campos(Some(&csrf), "VALE3 Novo"), Some(&cookie))
+        .post_form(
+            &format!("/ativos/{id}"),
+            &campos(Some(&csrf), "VALE3 Novo"),
+            Some(&cookie),
+        )
         .await;
     assert_eq!(r.status, StatusCode::SEE_OTHER);
     assert_eq!(r.location(), Some("/?sucesso=atualizado"));
@@ -116,7 +138,9 @@ async fn edicao_com_token_valido_altera() {
 #[tokio::test]
 async fn exclusao_sem_token_ou_com_token_alterado_retorna_403_e_nao_exclui() {
     let app = TestApp::novo().await;
-    let cookie = app.cadastrar_e_logar("CsrfExcluir", "senha-segura-123").await;
+    let cookie = app
+        .cadastrar_e_logar("CsrfExcluir", "senha-segura-123")
+        .await;
     let csrf = app.obter_csrf(&cookie).await;
     let id = semear(&app, &cookie, &csrf, "ITUB4").await;
     let uri = format!("/ativos/{id}/excluir");
@@ -125,7 +149,11 @@ async fn exclusao_sem_token_ou_com_token_alterado_retorna_403_e_nao_exclui() {
     let sem = app.post_form_bruto(&uri, "", Some(&cookie)).await;
     assert_eq!(sem.status, StatusCode::FORBIDDEN);
     let alt = app
-        .post_form_bruto(&uri, &codificar_form(&[("csrf_token", &alterado)]), Some(&cookie))
+        .post_form_bruto(
+            &uri,
+            &codificar_form(&[("csrf_token", &alterado)]),
+            Some(&cookie),
+        )
         .await;
     assert_eq!(alt.status, StatusCode::FORBIDDEN);
 
@@ -135,12 +163,18 @@ async fn exclusao_sem_token_ou_com_token_alterado_retorna_403_e_nao_exclui() {
 #[tokio::test]
 async fn exclusao_com_token_valido_remove() {
     let app = TestApp::novo().await;
-    let cookie = app.cadastrar_e_logar("CsrfExcluirOk", "senha-segura-123").await;
+    let cookie = app
+        .cadastrar_e_logar("CsrfExcluirOk", "senha-segura-123")
+        .await;
     let csrf = app.obter_csrf(&cookie).await;
     let id = semear(&app, &cookie, &csrf, "ITUB4").await;
 
     let r = app
-        .post_form(&format!("/ativos/{id}/excluir"), &[("csrf_token", &csrf)], Some(&cookie))
+        .post_form(
+            &format!("/ativos/{id}/excluir"),
+            &[("csrf_token", &csrf)],
+            Some(&cookie),
+        )
         .await;
     assert_eq!(r.status, StatusCode::SEE_OTHER);
     assert_eq!(r.location(), Some("/?sucesso=excluido"));

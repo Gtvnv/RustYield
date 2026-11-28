@@ -37,7 +37,9 @@ fn entrada(nome: String) -> AtivoFormInput {
     }
 }
 
-fn duplicado(r: &Result<rustyield::models::AtivoValidado, rustyield::error::ErrosValidacao>) -> bool {
+fn duplicado(
+    r: &Result<rustyield::models::AtivoValidado, rustyield::error::ErrosValidacao>,
+) -> bool {
     matches!(r, Err(e) if e.mensagem_do_campo("nome")
         == Some(rustyield::validation::ativo::MSG_NOME_DUPLICADO))
 }
@@ -61,11 +63,11 @@ proptest! {
         prop_assert_eq!(normalizar_nome(&a), normalizar_nome(&b));
 
         let existente = NomeAtivoExistente { id: Uuid::new_v4(), nome: a };
-        let r = validar_ativo(&entrada(b), &[existente.clone()], None);
+        let r = validar_ativo(&entrada(b), std::slice::from_ref(&existente), None);
         prop_assert!(duplicado(&r), "esperava duplicidade: {:?}", r);
 
         // Editando o próprio registro não há conflito.
-        let r = validar_ativo(&entrada(existente.nome.clone()), &[existente.clone()], Some(existente.id));
+        let r = validar_ativo(&entrada(existente.nome.clone()), std::slice::from_ref(&existente), Some(existente.id));
         prop_assert!(!duplicado(&r));
     }
 

@@ -101,11 +101,12 @@ where
     }
 }
 
-/// Cria o cookie de sessão: HttpOnly, SameSite=Lax e expiração igual à do JWT.
+/// Cria o cookie de sessão: HttpOnly, SameSite=Lax, Secure opcional e expiração igual à do JWT.
 /// Adicione-o a um `SignedCookieJar` para que seja assinado.
-pub fn criar_cookie_sessao(jwt: &str) -> Cookie<'static> {
+pub fn criar_cookie_sessao(jwt: &str, secure: bool) -> Cookie<'static> {
+    let secure = if secure { "; Secure" } else { "" };
     let texto = format!(
-        "{COOKIE_SESSAO}={jwt}; HttpOnly; SameSite=Lax; Path=/; Max-Age={JWT_VALIDADE_SEGUNDOS}"
+        "{COOKIE_SESSAO}={jwt}; HttpOnly; SameSite=Lax; Path=/; Max-Age={JWT_VALIDADE_SEGUNDOS}{secure}"
     );
     Cookie::parse(texto).expect("cookie de sessão bem formado")
 }
@@ -118,8 +119,8 @@ pub fn remover_cookie_sessao() -> Cookie<'static> {
 }
 
 fn mac_csrf(claims: &Claims, segredo: &str) -> HmacSha256 {
-    let mut mac =
-        HmacSha256::new_from_slice(segredo.as_bytes()).expect("HMAC aceita chave de qualquer tamanho");
+    let mut mac = HmacSha256::new_from_slice(segredo.as_bytes())
+        .expect("HMAC aceita chave de qualquer tamanho");
     mac.update(format!("{}:{}", claims.sub, claims.iat).as_bytes());
     mac
 }
@@ -141,7 +142,9 @@ pub fn gerar_token_csrf(jwt: &str, segredo: &str) -> Result<String, AppError> {
         tracing::warn!("falha ao gerar token CSRF: JWT inválido");
         AppError::NaoAutorizado
     })?;
-    Ok(para_hex(&mac_csrf(&claims, segredo).finalize().into_bytes()))
+    Ok(para_hex(
+        &mac_csrf(&claims, segredo).finalize().into_bytes(),
+    ))
 }
 
 /// Valida o token CSRF recebido comparando em tempo constante.
@@ -192,13 +195,17 @@ mod tests {
                 database_url: "x".into(),
                 jwt_secret: SEGREDO.into(),
                 port: 80,
+                cookie_secure: false,
             },
         }
     }
 
     fn app(e: Estado) -> Router {
         Router::new()
-            .route("/privado", get(|u: UsuarioAutenticado| async move { u.0.id.to_string() }))
+            .route(
+                "/privado",
+                get(|u: UsuarioAutenticado| async move { u.0.id.to_string() }),
+            )
             .route(
                 "/sessao",
                 get(|s: Sessao| async move {
@@ -213,9 +220,14 @@ mod tests {
 
     /// Valor `nome=valor` do cookie assinado para enviar no header Cookie.
     fn cookie_assinado(key: &Key, jwt: &str) -> String {
-        let jar = SignedCookieJar::new(key.clone()).add(criar_cookie_sessao(jwt));
+        let jar = SignedCookieJar::new(key.clone()).add(criar_cookie_sessao(jwt, false));
         let resp = jar.into_response();
-        let sc = resp.headers().get(header::SET_COOKIE).unwrap().to_str().unwrap();
+        let sc = resp
+            .headers()
+            .get(header::SET_COOKIE)
+            .unwrap()
+            .to_str()
+            .unwrap();
         sc.split(';').next().unwrap().to_string()
     }
 
@@ -224,11 +236,16 @@ mod tests {
         if let Some(c) = cookie {
             req = req.header(header::COOKIE, c);
         }
-        app(e).oneshot(req.body(Body::empty()).unwrap()).await.unwrap()
+        app(e)
+            .oneshot(req.body(Body::empty()).unwrap())
+            .await
+            .unwrap()
     }
 
     async fn corpo(r: Response) -> String {
-        let b = axum::body::to_bytes(r.into_body(), usize::MAX).await.unwrap();
+        let b = axum::body::to_bytes(r.into_body(), usize::MAX)
+            .await
+            .unwrap();
         String::from_utf8(b.to_vec()).unwrap()
     }
 
@@ -246,12 +263,16 @@ mod tests {
     #[tokio::test]
     async fn ausente_malformado_nao_assinado_e_jwt_invalido_viram_visitante() {
         let e = estado();
-        let jwt_outro = emitir_jwt(Uuid::new_v4(), "outro-segredo-completamente-diferente").unwrap();
+        let jwt_outro =
+            emitir_jwt(Uuid::new_v4(), "outro-segredo-completamente-diferente").unwrap();
         let casos = [
             None,
             Some("sessao=lixo".to_string()),
             // JWT válido, porém sem assinatura de cookie
-            Some(format!("{COOKIE_SESSAO}={}", emitir_jwt(Uuid::new_v4(), SEGREDO).unwrap())),
+            Some(format!(
+                "{COOKIE_SESSAO}={}",
+                emitir_jwt(Uuid::new_v4(), SEGREDO).unwrap()
+            )),
             // cookie assinado com JWT de outro segredo
             Some(cookie_assinado(&e.key, &jwt_outro)),
             Some(cookie_assinado(&e.key, "a.b.c")),
@@ -267,9 +288,14 @@ mod tests {
 
     #[test]
     fn cookie_de_sessao_tem_atributos_de_seguranca() {
-        let c = criar_cookie_sessao("tok");
+        let c = criar_cookie_sessao("tok", false);
+        assert_eq!(c.secure(), None);
+        assert_eq!(criar_cookie_sessao("tok", true).secure(), Some(true));
         assert_eq!(c.http_only(), Some(true));
-        assert_eq!(c.same_site(), Some(axum_extra::extract::cookie::SameSite::Lax));
+        assert_eq!(
+            c.same_site(),
+            Some(axum_extra::extract::cookie::SameSite::Lax)
+        );
         assert_eq!(c.max_age().map(|d| d.whole_seconds()), Some(86_400));
         assert_eq!(remover_cookie_sessao().name(), COOKIE_SESSAO);
     }

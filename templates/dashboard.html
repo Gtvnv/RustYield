@@ -26,6 +26,9 @@
 {% if let Some(m) = aviso_ordenacao %}
 <p class="mensagem-aviso" role="alert">{{ m }}</p>
 {% endif %}
+{% if let Some(m) = aviso_pagina %}
+<p class="mensagem-aviso" role="alert">{{ m }}</p>
+{% endif %}
 
 <section class="cartoes">
     <article class="cartao">
@@ -82,7 +85,8 @@
         </select>
         <button type="submit">Aplicar</button>
     </form>
-    <p><a class="botao" href="/ativos/novo">Novo ativo</a></p>
+    <p><a class="botao" href="/ativos/novo">Novo ativo</a>
+        <a class="botao" href="{{ exportar_href }}">Exportar CSV</a></p>
 
     {% if ativos.is_empty() %}
     <p>Nenhum ativo corresponde ao filtro informado.</p>
@@ -113,18 +117,21 @@
                     <td>{% if let Some(r) = a.resultado %}<span class="{{ r.classe }}">{{ r.texto }}</span>{% else %}<span class="indisponivel">Indisponível</span>{% endif %}</td>
                     <td class="acoes">
                         <a href="/ativos/{{ a.id }}/editar">Editar</a>
-                        <form method="post" action="/ativos/{{ a.id }}/excluir" class="form-excluir"
-                              data-nome="{{ a.nome }}" data-csrf="{{ csrf_token }}"
-                              onsubmit="if (!confirm('Deseja realmente excluir o ativo &quot;' + this.dataset.nome + '&quot;?')) { return false; } this.elements['csrf_token'].value = this.dataset.csrf; return true;">
-                            <input type="hidden" name="csrf_token" value="">
-                            <button type="submit" class="botao-perigo">Excluir</button>
-                        </form>
+                        <a href="/ativos/{{ a.id }}/valor-atual">Atualizar valor</a>
+                        <a href="/ativos/{{ a.id }}/excluir" class="botao botao-perigo">Excluir</a>
                     </td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
+    {% if total_paginas > 1 %}
+    <nav class="paginacao" aria-label="Paginação">
+        {% if let Some(h) = href_anterior %}<a class="botao" href="{{ h }}" rel="prev">Anterior</a>{% endif %}
+        <span class="pagina-indicador">Página {{ pagina_atual }} de {{ total_paginas }}</span>
+        {% if let Some(h) = href_proxima %}<a class="botao" href="{{ h }}" rel="next">Próxima</a>{% endif %}
+    </nav>
+    {% endif %}
     {% endif %}
 </section>
 {% endif %}

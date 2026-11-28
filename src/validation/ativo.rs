@@ -42,7 +42,12 @@ pub fn validar_ativo(
     ativos_existentes: &[NomeAtivoExistente],
     id_editado: Option<Uuid>,
 ) -> Result<AtivoValidado, ErrosValidacao> {
-    validar_ativo_em(input, ativos_existentes, id_editado, Utc::now().date_naive())
+    validar_ativo_em(
+        input,
+        ativos_existentes,
+        id_editado,
+        Utc::now().date_naive(),
+    )
 }
 
 /// Como `validar_ativo`, com a data atual informada (útil em testes).
@@ -95,12 +100,22 @@ pub fn validar_ativo_em(
     };
 
     // Preço médio
-    let preco_medio = valida_monetario(&input.preco_medio, "preco_medio", MSG_PRECO_FAIXA, &mut erros);
+    let preco_medio = valida_monetario(
+        &input.preco_medio,
+        "preco_medio",
+        MSG_PRECO_FAIXA,
+        &mut erros,
+    );
 
     // Valor atual (opcional: vazio = indisponível)
     let valor_atual_informado = !input.valor_atual.trim().is_empty();
     let valor_atual = if valor_atual_informado {
-        valida_monetario(&input.valor_atual, "valor_atual", MSG_VALOR_FAIXA, &mut erros)
+        valida_monetario(
+            &input.valor_atual,
+            "valor_atual",
+            MSG_VALOR_FAIXA,
+            &mut erros,
+        )
     } else {
         None
     };
@@ -142,6 +157,23 @@ pub fn validar_ativo_em(
         }
         // Inalcançável: qualquer falha acima já registrou erro.
         _ => Err(erros),
+    }
+}
+
+/// Valida somente o valor atual (mesmas regras do formulário de ativo):
+/// vazio = `None` (indisponível); caso contrário, entre 0,01 e 999.999.999,99.
+pub fn validar_valor_atual(texto: &str) -> Result<Option<Decimal>, String> {
+    if texto.trim().is_empty() {
+        return Ok(None);
+    }
+    let mut erros = ErrosValidacao::novo();
+    let v = valida_monetario(texto, "valor_atual", MSG_VALOR_FAIXA, &mut erros);
+    match v {
+        Some(v) => Ok(Some(v)),
+        None => Err(erros
+            .mensagem_do_campo("valor_atual")
+            .unwrap_or(MSG_VALOR_FAIXA)
+            .to_string()),
     }
 }
 
@@ -195,7 +227,10 @@ mod tests {
     }
 
     fn existente(nome: &str) -> NomeAtivoExistente {
-        NomeAtivoExistente { id: Uuid::new_v4(), nome: nome.into() }
+        NomeAtivoExistente {
+            id: Uuid::new_v4(),
+            nome: nome.into(),
+        }
     }
 
     #[test]
@@ -231,7 +266,14 @@ mod tests {
             data_aquisicao: "2999-01-01".into(),
         };
         let e = validar_ativo_em(&i, &[], None, hoje()).unwrap_err();
-        for c in ["nome", "tipo", "quantidade", "preco_medio", "valor_atual", "data_aquisicao"] {
+        for c in [
+            "nome",
+            "tipo",
+            "quantidade",
+            "preco_medio",
+            "valor_atual",
+            "data_aquisicao",
+        ] {
             assert!(e.mensagem_do_campo(c).is_some(), "faltou erro em {c}");
         }
         assert_eq!(e.0.len(), 6);
@@ -254,12 +296,17 @@ mod tests {
         assert!(validar_ativo_em(&i, &[], None, hoje()).is_ok());
         i.quantidade = "1000000000".into();
         assert_eq!(
-            validar_ativo_em(&i, &[], None, hoje()).unwrap_err().mensagem_do_campo("quantidade"),
+            validar_ativo_em(&i, &[], None, hoje())
+                .unwrap_err()
+                .mensagem_do_campo("quantidade"),
             Some(MSG_QUANTIDADE_FAIXA)
         );
         i.quantidade = "1,123456789".into();
         let e = validar_ativo_em(&i, &[], None, hoje()).unwrap_err();
-        assert!(e.mensagem_do_campo("quantidade").unwrap().contains("8 casas decimais"));
+        assert!(e
+            .mensagem_do_campo("quantidade")
+            .unwrap()
+            .contains("8 casas decimais"));
     }
 
     #[test]
@@ -271,7 +318,9 @@ mod tests {
         assert!(validar_ativo_em(&i, &[], None, hoje()).is_err());
         i.data_aquisicao = "2025-02-30".into();
         assert_eq!(
-            validar_ativo_em(&i, &[], None, hoje()).unwrap_err().mensagem_do_campo("data_aquisicao"),
+            validar_ativo_em(&i, &[], None, hoje())
+                .unwrap_err()
+                .mensagem_do_campo("data_aquisicao"),
             Some(MSG_DATA_INVALIDA)
         );
     }
@@ -279,10 +328,17 @@ mod tests {
     #[test]
     fn duplicidade_ignora_caixa_espacos_e_proprio_registro() {
         let outro = existente("petr4");
-        let e = validar_ativo_em(&entrada(), &[outro.clone()], None, hoje()).unwrap_err();
+        let e =
+            validar_ativo_em(&entrada(), std::slice::from_ref(&outro), None, hoje()).unwrap_err();
         assert_eq!(e.mensagem_do_campo("nome"), Some(MSG_NOME_DUPLICADO));
         // Edição do próprio registro não conflita.
-        assert!(validar_ativo_em(&entrada(), &[outro.clone()], Some(outro.id), hoje()).is_ok());
+        assert!(validar_ativo_em(
+            &entrada(),
+            std::slice::from_ref(&outro),
+            Some(outro.id),
+            hoje()
+        )
+        .is_ok());
         // Edição com nome de outro registro conflita.
         assert!(validar_ativo_em(&entrada(), &[outro], Some(Uuid::new_v4()), hoje()).is_err());
     }

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block titulo %}Atualizar valor{% endblock %}
+
+{% block conteudo %}
+<section class="formulario">
+    <h1>Atualizar valor</h1>
+    <p>Ativo: <strong>{{ nome }}</strong></p>
+    {% if let Some(mensagem) = erro_geral %}
+    <p class="erro-geral" role="alert">{{ mensagem }}</p>
+    {% endif %}
+    <form method="post" action="/ativos/{{ id }}/valor-atual" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="campo">
+            <label for="valor_atual">Valor atual (R$, vazio = indisponível)</label>
+            <input type="text" inputmode="decimal" id="valor_atual" name="valor_atual" value="{{ valor_atual }}">
+            {% if let Some(m) = erro_valor %}<span class="erro-campo" role="alert">{{ m }}</span>{% endif %}
+        </div>
+        <div class="acoes">
+            <button type="submit">Salvar</button>
+            <a href="/">Cancelar</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

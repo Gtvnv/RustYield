@@ -8,6 +8,8 @@ pub struct Config {
     pub database_url: String,
     pub jwt_secret: String,
     pub port: u16,
+    /// Quando ligado, o cookie de sessão recebe o atributo Secure (use atras de HTTPS).
+    pub cookie_secure: bool,
 }
 
 /// Falhas de leitura da configuração. Interrompem a inicialização.
@@ -17,10 +19,22 @@ pub enum ConfigError {
     VariavelAusente(&'static str),
     #[error("porta inválida: PORT deve ser um inteiro entre 1 e 65535")]
     PortaInvalida,
+    #[error("JWT_SECRET deve ter no mínimo 32 caracteres")]
+    SegredoCurto,
+    #[error("JWT_SECRET não pode usar o valor de exemplo do .env.example")]
+    SegredoPlaceholder,
+    #[error("COOKIE_SECURE inválido: use true ou false")]
+    CookieSecureInvalido,
 }
 
+/// Tamanho mínimo (em caracteres) do segredo JWT.
+pub const MIN_JWT_SECRET: usize = 32;
+
+/// Segredo de exemplo do .env.example; rejeitado na inicialização.
+pub const JWT_SECRET_PLACEHOLDER: &str = "TROQUE-ESTE-SEGREDO-PLACEHOLDER-NAO-USE-EM-PRODUCAO";
+
 impl Config {
-    /// Lê `DATABASE_URL`, `JWT_SECRET` e `PORT` do ambiente do processo.
+    /// Lê `DATABASE_URL`, `JWT_SECRET`, `PORT` e `COOKIE_SECURE` (opcional) do ambiente do processo.
     pub fn from_env() -> Result<Self, ConfigError> {
         Self::from_lookup(|nome| std::env::var(nome).ok())
     }
@@ -39,14 +53,39 @@ impl Config {
 
         let database_url = obter("DATABASE_URL")?;
         let jwt_secret = obter("JWT_SECRET")?;
+        validar_segredo(&jwt_secret)?;
         let port_txt = obter("PORT")?;
         let port = parse_porta(&port_txt)?;
+        let cookie_secure = match lookup("COOKIE_SECURE") {
+            None => false,
+            Some(v) if v.trim().is_empty() => false,
+            Some(v) => parse_bool(&v)?,
+        };
 
         Ok(Self {
             database_url,
             jwt_secret,
             port,
+            cookie_secure,
         })
+    }
+}
+
+fn validar_segredo(segredo: &str) -> Result<(), ConfigError> {
+    if segredo.trim() == JWT_SECRET_PLACEHOLDER {
+        return Err(ConfigError::SegredoPlaceholder);
+    }
+    if segredo.chars().count() < MIN_JWT_SECRET {
+        return Err(ConfigError::SegredoCurto);
+    }
+    Ok(())
+}
+
+fn parse_bool(texto: &str) -> Result<bool, ConfigError> {
+    match texto.trim().to_ascii_lowercase().as_str() {
+        "true" => Ok(true),
+        "false" => Ok(false),
+        _ => Err(ConfigError::CookieSecureInvalido),
     }
 }
 
@@ -62,6 +101,8 @@ mod tests {
     use super::*;
     use std::collections::HashMap;
 
+    const SEG: &str = "segredo-de-teste-com-mais-de-32-caracteres";
+
     fn cfg(pares: &[(&str, &str)]) -> Result<Config, ConfigError> {
         let mapa: HashMap<String, String> = pares
             .iter()
@@ -72,17 +113,21 @@ mod tests {
 
     #[test]
     fn le_os_tres_valores() {
-        let c = cfg(&[("DATABASE_URL", "postgres://x"), ("JWT_SECRET", "s"), ("PORT", "8080")])
-            .unwrap();
+        let c = cfg(&[
+            ("DATABASE_URL", "postgres://x"),
+            ("JWT_SECRET", SEG),
+            ("PORT", "8080"),
+        ])
+        .unwrap();
         assert_eq!(c.database_url, "postgres://x");
-        assert_eq!(c.jwt_secret, "s");
+        assert_eq!(c.jwt_secret, SEG);
         assert_eq!(c.port, 8080);
     }
 
     #[test]
     fn variavel_ausente_ou_vazia_identifica_o_nome() {
         assert_eq!(
-            cfg(&[("JWT_SECRET", "s"), ("PORT", "80")]),
+            cfg(&[("JWT_SECRET", SEG), ("PORT", "80")]),
             Err(ConfigError::VariavelAusente("DATABASE_URL"))
         );
         assert_eq!(
@@ -90,7 +135,7 @@ mod tests {
             Err(ConfigError::VariavelAusente("JWT_SECRET"))
         );
         assert_eq!(
-            cfg(&[("DATABASE_URL", "u"), ("JWT_SECRET", "s")]),
+            cfg(&[("DATABASE_URL", "u"), ("JWT_SECRET", SEG)]),
             Err(ConfigError::VariavelAusente("PORT"))
         );
     }
@@ -99,7 +144,7 @@ mod tests {
     fn porta_invalida() {
         for p in ["0", "65536", "-1", "abc", "80.5", "99999999999"] {
             assert_eq!(
-                cfg(&[("DATABASE_URL", "u"), ("JWT_SECRET", "s"), ("PORT", p)]),
+                cfg(&[("DATABASE_URL", "u"), ("JWT_SECRET", SEG), ("PORT", p)]),
                 Err(ConfigError::PortaInvalida),
                 "porta {p}"
             );
@@ -134,22 +179,22 @@ mod tests {
 
     #[test]
     fn from_env_le_variaveis_validas() {
-        let v = env3(Some("postgres://x"), Some("segredo"), Some("3000"));
+        let v = env3(Some("postgres://x"), Some(SEG), Some("3000"));
         let c = com_env(&v, Config::from_env).unwrap();
         assert_eq!(c.database_url, "postgres://x");
-        assert_eq!(c.jwt_secret, "segredo");
+        assert_eq!(c.jwt_secret, SEG);
         assert_eq!(c.port, 3000);
     }
 
     #[test]
     fn from_env_variavel_ausente_ou_vazia_cita_o_nome() {
         let casos = [
-            (env3(None, Some("s"), Some("80")), "DATABASE_URL"),
+            (env3(None, Some(SEG), Some("80")), "DATABASE_URL"),
             (env3(Some("u"), None, Some("80")), "JWT_SECRET"),
-            (env3(Some("u"), Some("s"), None), "PORT"),
-            (env3(Some(""), Some("s"), Some("80")), "DATABASE_URL"),
+            (env3(Some("u"), Some(SEG), None), "PORT"),
+            (env3(Some(""), Some(SEG), Some("80")), "DATABASE_URL"),
             (env3(Some("u"), Some(""), Some("80")), "JWT_SECRET"),
-            (env3(Some("u"), Some("s"), Some("")), "PORT"),
+            (env3(Some("u"), Some(SEG), Some("")), "PORT"),
         ];
         for (vars, nome) in casos {
             let err = com_env(&vars, Config::from_env).unwrap_err();
@@ -161,7 +206,7 @@ mod tests {
     #[test]
     fn from_env_porta_invalida() {
         for p in ["0", "70000", "abc"] {
-            let v = env3(Some("u"), Some("s"), Some(p));
+            let v = env3(Some("u"), Some(SEG), Some(p));
             assert_eq!(
                 com_env(&v, Config::from_env),
                 Err(ConfigError::PortaInvalida),
@@ -173,8 +218,42 @@ mod tests {
     #[test]
     fn portas_limite_validas() {
         for (p, esperado) in [("1", 1u16), ("65535", 65535u16)] {
-            let c = cfg(&[("DATABASE_URL", "u"), ("JWT_SECRET", "s"), ("PORT", p)]).unwrap();
+            let c = cfg(&[("DATABASE_URL", "u"), ("JWT_SECRET", SEG), ("PORT", p)]).unwrap();
             assert_eq!(c.port, esperado);
         }
+    }
+
+    #[test]
+    fn segredo_curto_e_placeholder_sao_rejeitados() {
+        let base = |s: &str| cfg(&[("DATABASE_URL", "u"), ("JWT_SECRET", s), ("PORT", "80")]);
+        assert_eq!(base("curto"), Err(ConfigError::SegredoCurto));
+        assert_eq!(base(&"a".repeat(31)), Err(ConfigError::SegredoCurto));
+        assert!(base(&"a".repeat(32)).is_ok());
+        assert_eq!(
+            base(JWT_SECRET_PLACEHOLDER),
+            Err(ConfigError::SegredoPlaceholder)
+        );
+        assert!(ConfigError::SegredoCurto.to_string().contains("JWT_SECRET"));
+        assert!(ConfigError::SegredoPlaceholder
+            .to_string()
+            .contains("JWT_SECRET"));
+    }
+
+    #[test]
+    fn cookie_secure_padrao_valores_validos_e_invalido() {
+        let com = |v: Option<&str>| {
+            let mut p = vec![("DATABASE_URL", "u"), ("JWT_SECRET", SEG), ("PORT", "80")];
+            if let Some(v) = v {
+                p.push(("COOKIE_SECURE", v));
+            }
+            cfg(&p)
+        };
+        assert!(!com(None).unwrap().cookie_secure);
+        assert!(!com(Some("false")).unwrap().cookie_secure);
+        assert!(com(Some("true")).unwrap().cookie_secure);
+        assert!(com(Some(" TRUE ")).unwrap().cookie_secure);
+        let err = com(Some("talvez")).unwrap_err();
+        assert_eq!(err, ConfigError::CookieSecureInvalido);
+        assert!(err.to_string().contains("COOKIE_SECURE"));
     }
 }

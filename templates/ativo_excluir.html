@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block titulo %}Excluir ativo{% endblock %}
+
+{% block conteudo %}
+<section class="formulario">
+    <h1>Excluir ativo</h1>
+    <p>Deseja realmente excluir o ativo <strong>{{ nome }}</strong>? Esta ação não pode ser desfeita.</p>
+    <form method="post" action="/ativos/{{ id }}/excluir">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="acoes">
+            <button type="submit" class="botao-perigo">Confirmar exclusão</button>
+            <a href="/">Cancelar</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

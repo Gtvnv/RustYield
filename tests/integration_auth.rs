@@ -24,7 +24,11 @@ async fn cadastro_valido_redireciona_para_login_e_persiste_hash() {
     let r = app
         .post_form(
             "/cadastro",
-            &[("nome_usuario", "Ana"), ("senha", SENHA), ("confirmacao_senha", SENHA)],
+            &[
+                ("nome_usuario", "Ana"),
+                ("senha", SENHA),
+                ("confirmacao_senha", SENHA),
+            ],
             None,
         )
         .await;
@@ -48,12 +52,20 @@ async fn cadastro_com_nome_duplicado_sem_diferenciar_caixa_e_rejeitado() {
     let r = app
         .post_form(
             "/cadastro",
-            &[("nome_usuario", "ANA"), ("senha", SENHA), ("confirmacao_senha", SENHA)],
+            &[
+                ("nome_usuario", "ANA"),
+                ("senha", SENHA),
+                ("confirmacao_senha", SENHA),
+            ],
             None,
         )
         .await;
     assert_eq!(r.status, StatusCode::OK);
-    assert!(r.corpo.contains("Nome de usuário já está em uso"), "{}", r.corpo);
+    assert!(
+        r.corpo.contains("Nome de usuário já está em uso"),
+        "{}",
+        r.corpo
+    );
     assert_eq!(contar_usuarios(&app).await, 1);
 }
 
@@ -63,7 +75,11 @@ async fn cadastro_com_senha_curta_e_rejeitado_e_nao_cria_usuario() {
     let r = app
         .post_form(
             "/cadastro",
-            &[("nome_usuario", "Bia"), ("senha", "curta"), ("confirmacao_senha", "curta")],
+            &[
+                ("nome_usuario", "Bia"),
+                ("senha", "curta"),
+                ("confirmacao_senha", "curta"),
+            ],
             None,
         )
         .await;
@@ -95,11 +111,7 @@ async fn login_incorreto_mostra_mensagem_unica_sem_cookie() {
     let app = TestApp::novo().await;
     app.cadastrar_usuario("Ana", SENHA).await;
 
-    let casos = [
-        ("Ana", "senha-errada-999"),
-        ("naoexiste", SENHA),
-        ("", ""),
-    ];
+    let casos = [("Ana", "senha-errada-999"), ("naoexiste", SENHA), ("", "")];
     for (nome, senha) in casos {
         let r = app
             .post_form("/login", &[("nome_usuario", nome), ("senha", senha)], None)
@@ -127,7 +139,10 @@ async fn logout_remove_o_cookie_e_redireciona_para_login() {
         .map(str::to_lowercase)
         .find(|s| s.starts_with("sessao="))
         .expect("Set-Cookie de remoção da sessão");
-    assert!(set.starts_with("sessao=;") || set.contains("max-age=0"), "{set}");
+    assert!(
+        set.starts_with("sessao=;") || set.contains("max-age=0"),
+        "{set}"
+    );
     assert!(r.cookie("sessao").is_none());
 }
 

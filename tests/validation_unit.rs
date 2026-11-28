@@ -46,7 +46,9 @@ fn cadastro_valido_req_2_1() {
 fn cadastro_nome_invalido_identifica_campo_req_2_3() {
     for nome in ["ab", "", &"a".repeat(33)] {
         let e = validar_cadastro_usuario(&cadastro(nome, "senha123")).unwrap_err();
-        let m = e.mensagem_do_campo("nome_usuario").expect("erro em nome_usuario");
+        let m = e
+            .mensagem_do_campo("nome_usuario")
+            .expect("erro em nome_usuario");
         assert!(m.contains('3') && m.contains("32"));
         assert!(e.mensagem_do_campo("senha").is_none());
     }
@@ -71,9 +73,15 @@ fn cadastro_acumula_erros_de_nome_e_senha() {
 
 #[test]
 fn login_valido_e_invalido() {
-    let ok = LoginInput { nome_usuario: "ana".into(), senha: "x".into() };
+    let ok = LoginInput {
+        nome_usuario: "ana".into(),
+        senha: "x".into(),
+    };
     assert!(validar_login(&ok).is_ok());
-    let ruim = LoginInput { nome_usuario: "".into(), senha: "a".repeat(257) };
+    let ruim = LoginInput {
+        nome_usuario: "".into(),
+        senha: "a".repeat(257),
+    };
     let e = validar_login(&ruim).unwrap_err();
     assert!(e.mensagem_do_campo("nome_usuario").is_some());
     assert!(e.mensagem_do_campo("senha").is_some());
@@ -206,13 +214,19 @@ fn tipo_invalido_identifica_campo_req_5_7() {
 
 #[test]
 fn nome_unico_aceito_req_5_8() {
-    let outros = [NomeAtivoExistente { id: Uuid::new_v4(), nome: "VALE3".into() }];
+    let outros = [NomeAtivoExistente {
+        id: Uuid::new_v4(),
+        nome: "VALE3".into(),
+    }];
     assert!(validar_ativo_em(&form(), &outros, None, hoje()).is_ok());
 }
 
 #[test]
 fn nome_duplicado_identifica_campo_nome_req_5_8() {
-    let outros = [NomeAtivoExistente { id: Uuid::new_v4(), nome: "petr4".into() }];
+    let outros = [NomeAtivoExistente {
+        id: Uuid::new_v4(),
+        nome: "petr4".into(),
+    }];
     let e = validar_ativo_em(&form(), &outros, None, hoje()).unwrap_err();
     assert_eq!(
         e.mensagem_do_campo("nome"),
@@ -232,9 +246,19 @@ fn acumula_varios_erros_no_mesmo_envio_req_5_9() {
         valor_atual: "-1".into(),
         data_aquisicao: "2999-01-01".into(),
     };
-    let outros = [NomeAtivoExistente { id: Uuid::new_v4(), nome: "petr4".into() }];
+    let outros = [NomeAtivoExistente {
+        id: Uuid::new_v4(),
+        nome: "petr4".into(),
+    }];
     let e = validar_ativo_em(&i, &outros, None, hoje()).unwrap_err();
-    for c in ["nome", "tipo", "quantidade", "preco_medio", "valor_atual", "data_aquisicao"] {
+    for c in [
+        "nome",
+        "tipo",
+        "quantidade",
+        "preco_medio",
+        "valor_atual",
+        "data_aquisicao",
+    ] {
         assert!(e.mensagem_do_campo(c).is_some(), "faltou erro em {c}");
     }
     assert_eq!(e.0.len(), 6);

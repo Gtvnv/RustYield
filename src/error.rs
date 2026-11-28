@@ -1,15 +1,14 @@
 //! `AppError` e conversão para respostas HTTP.
 
+use askama::Template;
 use axum::{
     http::StatusCode,
     response::{Html, IntoResponse, Response},
 };
-use askama::Template;
 use thiserror::Error;
 
 /// Mensagem genérica exibida em erros internos (sem detalhes técnicos).
-pub const MENSAGEM_ERRO_INTERNO: &str =
-    "Ocorreu um erro interno. Tente novamente mais tarde.";
+pub const MENSAGEM_ERRO_INTERNO: &str = "Ocorreu um erro interno. Tente novamente mais tarde.";
 
 /// Erro de validação associado a um campo de formulário.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -125,11 +124,9 @@ impl IntoResponse for AppError {
                 );
                 (StatusCode::OK, Html(html)).into_response()
             }
-            AppError::NaoEncontrado(msg) => (
-                StatusCode::NOT_FOUND,
-                pagina_erro("Não encontrado", msg),
-            )
-                .into_response(),
+            AppError::NaoEncontrado(msg) => {
+                (StatusCode::NOT_FOUND, pagina_erro("Não encontrado", msg)).into_response()
+            }
             AppError::NaoAutorizado => (
                 StatusCode::FORBIDDEN,
                 pagina_erro("Acesso negado", "Acesso negado."),

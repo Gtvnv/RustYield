@@ -35,11 +35,17 @@ fn rejeita_separador_de_milhar_e_multiplos_separadores() {
 fn rejeita_negativo_vazio_e_nao_numerico() {
     assert_eq!(parse_campo_formulario("-1", 2), Err(ErroParse::Negativo));
     assert_eq!(parse_campo_formulario("", 2), Err(ErroParse::Vazio));
-    assert_eq!(parse_campo_formulario("abc", 2), Err(ErroParse::FormatoInvalido));
+    assert_eq!(
+        parse_campo_formulario("abc", 2),
+        Err(ErroParse::FormatoInvalido)
+    );
 }
 
 #[test]
 fn respeita_limite_maximo() {
-    assert_eq!(parse_campo_formulario("999999999,99", 2), Ok(d("999999999.99")));
+    assert_eq!(
+        parse_campo_formulario("999999999,99", 2),
+        Ok(d("999999999.99"))
+    );
     assert!(parse_campo_formulario("1000000000", 2).is_err());
 }

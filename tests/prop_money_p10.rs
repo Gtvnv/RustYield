@@ -18,7 +18,7 @@ proptest! {
 
         prop_assert!(r_virgula.is_ok(), "vírgula falhou: {:?}", com_virgula);
         prop_assert!(r_ponto.is_ok(), "ponto falhou: {:?}", com_ponto);
-        prop_assert_eq!(r_virgula.clone(), r_ponto);
+        prop_assert_eq!(r_virgula, r_ponto);
         prop_assert_eq!(r_virgula.unwrap(), v);
     }
 }

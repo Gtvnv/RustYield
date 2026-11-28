@@ -5,7 +5,7 @@
 mod common;
 
 use axum::http::StatusCode;
-use common::db::{TestApp, Resposta};
+use common::db::{Resposta, TestApp};
 use uuid::Uuid;
 
 const SENHA: &str = "senha-segura-123";
@@ -61,7 +61,11 @@ fn corpo_edicao<'a>(csrf: &'a str, nome: &'a str) -> Vec<(&'a str, &'a str)> {
 }
 
 fn assert_mesma_resposta(a: &Resposta, b: &Resposta, ctx: &str) {
-    assert_eq!(a.status, StatusCode::NOT_FOUND, "{ctx}: status do ativo alheio");
+    assert_eq!(
+        a.status,
+        StatusCode::NOT_FOUND,
+        "{ctx}: status do ativo alheio"
+    );
     assert_eq!(a.status, b.status, "{ctx}: status");
     assert_eq!(a.corpo, b.corpo, "{ctx}: corpo");
 }
@@ -79,7 +83,10 @@ async fn usuario_a_nao_lista_ativos_do_usuario_b() {
     assert_eq!(ra.status, StatusCode::OK);
     assert!(ra.corpo.contains("ATIVO-SO-DO-A"));
     assert!(!ra.corpo.contains("ATIVO-SO-DO-B"), "A enxergou ativo de B");
-    assert!(!ra.corpo.contains(&id_b.to_string()), "A enxergou o id do ativo de B");
+    assert!(
+        !ra.corpo.contains(&id_b.to_string()),
+        "A enxergou o id do ativo de B"
+    );
 
     let rb = app.get("/", Some(&cb)).await;
     assert!(rb.corpo.contains("ATIVO-SO-DO-B"));
@@ -103,7 +110,12 @@ async fn criar_ativo_de(app: &TestApp, cookie: &str, nome: &str, usuario: &str) 
             Some(cookie),
         )
         .await;
-    assert_eq!(r.status, StatusCode::SEE_OTHER, "criação falhou: {}", r.corpo);
+    assert_eq!(
+        r.status,
+        StatusCode::SEE_OTHER,
+        "criação falhou: {}",
+        r.corpo
+    );
     id_do_ativo(app, usuario, nome).await
 }
 
@@ -124,24 +136,41 @@ async fn usuario_a_nao_edita_nem_exclui_ativo_do_usuario_b() {
 
     // Abrir formulário de edição.
     let alheio = app.get(&format!("/ativos/{id_b}/editar"), Some(&ca)).await;
-    let nada = app.get(&format!("/ativos/{inexistente}/editar"), Some(&ca)).await;
+    let nada = app
+        .get(&format!("/ativos/{inexistente}/editar"), Some(&ca))
+        .await;
     assert_mesma_resposta(&alheio, &nada, "GET editar");
 
     // Atualizar.
     let campos = corpo_edicao(&csrf_a, "HACKEADO");
-    let alheio = app.post_form(&format!("/ativos/{id_b}"), &campos, Some(&ca)).await;
-    let nada = app.post_form(&format!("/ativos/{inexistente}"), &campos, Some(&ca)).await;
+    let alheio = app
+        .post_form(&format!("/ativos/{id_b}"), &campos, Some(&ca))
+        .await;
+    let nada = app
+        .post_form(&format!("/ativos/{inexistente}"), &campos, Some(&ca))
+        .await;
     assert_mesma_resposta(&alheio, &nada, "POST atualizar");
 
     // Excluir.
     let campos = [("csrf_token", csrf_a.as_str())];
-    let alheio = app.post_form(&format!("/ativos/{id_b}/excluir"), &campos, Some(&ca)).await;
-    let nada = app.post_form(&format!("/ativos/{inexistente}/excluir"), &campos, Some(&ca)).await;
+    let alheio = app
+        .post_form(&format!("/ativos/{id_b}/excluir"), &campos, Some(&ca))
+        .await;
+    let nada = app
+        .post_form(
+            &format!("/ativos/{inexistente}/excluir"),
+            &campos,
+            Some(&ca),
+        )
+        .await;
     assert_mesma_resposta(&alheio, &nada, "POST excluir");
 
     // Dados de B (e de A) inalterados no banco.
     let depois = estado_no_banco(&app).await;
-    assert_eq!(antes, depois, "o banco foi alterado por requisições de A sobre ativo de B");
+    assert_eq!(
+        antes, depois,
+        "o banco foi alterado por requisições de A sobre ativo de B"
+    );
     let b = depois.iter().find(|l| l.id == id_b).unwrap();
     assert_eq!(b.nome, "ATIVO-SO-DO-B");
     assert_eq!(b.tipo, "Acao");
@@ -162,10 +191,11 @@ async fn dois_usuarios_podem_usar_o_mesmo_nome_de_ativo() {
     let id_b = criar_ativo_de(&app, &cb, "petr4", "UsuarioB").await;
     assert_ne!(id_a, id_b);
 
-    let (n,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM ativos WHERE nome_normalizado = 'petr4'")
-        .fetch_one(&app.pool)
-        .await
-        .unwrap();
+    let (n,): (i64,) =
+        sqlx::query_as("SELECT COUNT(*) FROM ativos WHERE nome_normalizado = 'petr4'")
+            .fetch_one(&app.pool)
+            .await
+            .unwrap();
     assert_eq!(n, 2);
 
     // Cada um enxerga apenas o próprio.
@@ -213,7 +243,11 @@ async fn usuario_a_nao_edita_ativo_de_b_usando_nome_ja_existente_em_a() {
     let antes = estado_no_banco(&app).await;
     let csrf_a = app.obter_csrf(&ca).await;
     let r = app
-        .post_form(&format!("/ativos/{id_b}"), &corpo_edicao(&csrf_a, "COMPARTILHADO"), Some(&ca))
+        .post_form(
+            &format!("/ativos/{id_b}"),
+            &corpo_edicao(&csrf_a, "COMPARTILHADO"),
+            Some(&ca),
+        )
         .await;
     assert_eq!(r.status, StatusCode::NOT_FOUND);
     assert_eq!(antes, estado_no_banco(&app).await);

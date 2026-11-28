@@ -2,6 +2,7 @@
 name = "rustyield"
 version = "0.1.0"
 edition = "2021"
+rust-version = "1.89"
 
 [lib]
 name = "rustyield"
@@ -16,7 +17,7 @@ axum = "0.8"
 axum-extra = { version = "0.12", features = ["cookie-signed"] }
 askama = { version = "0.15", features = ["derive"] }
 sqlx = { version = "0.8", features = ["macros", "postgres", "runtime-tokio", "uuid", "chrono", "rust_decimal", "migrate"] }
-jwt-simple = "0.12"
+jsonwebtoken = { version = "10", default-features = false, features = ["rust_crypto"] }
 password-auth = "1.0"
 thiserror = "2.0"
 tracing = "0.1"
@@ -29,6 +30,7 @@ async-trait = "0.1"
 hmac = "0.12"
 sha2 = "0.10"
 serde = { version = "1", features = ["derive"] }
+dotenvy = "0.15"
 
 [dev-dependencies]
 proptest = "1"

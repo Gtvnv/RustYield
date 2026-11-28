@@ -13,12 +13,11 @@ use axum::{
 use axum_extra::extract::cookie::SignedCookieJar;
 
 use crate::app::AppState;
-use crate::auth::middleware::{
-    criar_cookie_sessao, remover_cookie_sessao, Sessao, ROTA_LOGIN,
-};
+use crate::auth::middleware::{criar_cookie_sessao, remover_cookie_sessao, Sessao, ROTA_LOGIN};
 use crate::auth::{emitir_jwt, hash_senha, verificar_senha};
-use crate::error::{ErrosValidacao, AppError};
+use crate::error::{AppError, ErrosValidacao};
 use crate::models::{LoginInput, NovoUsuario, NovoUsuarioInput};
+use crate::ratelimit::LimitadorLogin;
 use crate::repository::RepoError;
 use crate::validation::usuario::{
     validar_cadastro_usuario, validar_login, MENSAGEM_LOGIN_INVALIDO,
@@ -32,6 +31,9 @@ pub const MENSAGEM_CADASTRO_FALHOU: &str =
 /// Mensagem exibida quando o login falha por erro interno.
 pub const MENSAGEM_LOGIN_FALHOU: &str =
     "Não foi possível entrar no momento. Tente novamente em instantes.";
+/// Mensagem do bloqueio por excesso de tentativas (não revela se o usuário existe).
+pub const MENSAGEM_LOGIN_BLOQUEADO: &str =
+    "Muitas tentativas de login. Aguarde alguns minutos e tente novamente.";
 /// Mensagem quando a confirmação de senha difere da senha.
 pub const MENSAGEM_SENHAS_DIFERENTES: &str = "A confirmação da senha deve ser igual à senha";
 
@@ -67,7 +69,12 @@ pub fn router() -> Router<AppState> {
         .route("/logout", post(logout))
 }
 
-fn pagina_cadastro(status: StatusCode, nome: String, erros: &ErrosValidacao, geral: Option<&str>) -> Response {
+fn pagina_cadastro(
+    status: StatusCode,
+    nome: String,
+    erros: &ErrosValidacao,
+    geral: Option<&str>,
+) -> Response {
     renderizar(
         status,
         CadastroTemplate {
@@ -75,7 +82,9 @@ fn pagina_cadastro(status: StatusCode, nome: String, erros: &ErrosValidacao, ger
             erro_geral: geral.map(str::to_owned),
             erro_nome_usuario: erros.mensagem_do_campo("nome_usuario").map(str::to_owned),
             erro_senha: erros.mensagem_do_campo("senha").map(str::to_owned),
-            erro_confirmacao: erros.mensagem_do_campo("confirmacao_senha").map(str::to_owned),
+            erro_confirmacao: erros
+                .mensagem_do_campo("confirmacao_senha")
+                .map(str::to_owned),
         },
     )
 }
@@ -144,7 +153,15 @@ fn hash_ficticio() -> &'static str {
     HASH.get_or_init(|| hash_senha("senha-ficticia-para-igualar-tempo"))
 }
 
-fn credenciais_invalidas(nome: String) -> Response {
+/// Registra a falha no limitador (por nome de usuário normalizado) e devolve
+/// a resposta padrão de credenciais inválidas. Nomes vazios não são contados.
+fn falha_de_login(estado: &AppState, nome: String) -> Response {
+    if !nome.trim().is_empty() && estado.limitador_login.registrar_falha(&nome) {
+        tracing::warn!(
+            usuario = %LimitadorLogin::normalizar(&nome).chars().take(64).collect::<String>(),
+            "limite de falhas de login atingido; usuário bloqueado temporariamente"
+        );
+    }
     pagina_login(StatusCode::OK, nome, Some(MENSAGEM_LOGIN_INVALIDO))
 }
 
@@ -153,11 +170,28 @@ async fn login_enviar(
     jar: SignedCookieJar,
     Form(input): Form<LoginInput>,
 ) -> Response {
-    if validar_login(&input).is_err() {
-        return credenciais_invalidas(input.nome_usuario);
+    // Bloqueio antes de qualquer consulta: a resposta é a mesma exista ou não o usuário.
+    if estado.limitador_login.bloqueado(&input.nome_usuario) {
+        tracing::warn!(
+            usuario = %LimitadorLogin::normalizar(&input.nome_usuario).chars().take(64).collect::<String>(),
+            "tentativa de login bloqueada pelo limitador"
+        );
+        return pagina_login(
+            StatusCode::TOO_MANY_REQUESTS,
+            input.nome_usuario,
+            Some(MENSAGEM_LOGIN_BLOQUEADO),
+        );
     }
 
-    let usuario = match estado.repo.buscar_usuario_por_nome(&input.nome_usuario).await {
+    if validar_login(&input).is_err() {
+        return falha_de_login(&estado, input.nome_usuario);
+    }
+
+    let usuario = match estado
+        .repo
+        .buscar_usuario_por_nome(&input.nome_usuario)
+        .await
+    {
         Ok(u) => u,
         Err(e) => {
             tracing::error!(detalhe = %e, "falha ao buscar usuário no login");
@@ -177,11 +211,18 @@ async fn login_enviar(
 
     let usuario = match usuario {
         Some(u) if existe && senha_ok => u,
-        _ => return credenciais_invalidas(input.nome_usuario),
+        _ => return falha_de_login(&estado, input.nome_usuario),
     };
 
+    estado
+        .limitador_login
+        .registrar_sucesso(&input.nome_usuario);
     match emitir_jwt(usuario.id, &estado.config.jwt_secret) {
-        Ok(jwt) => (jar.add(criar_cookie_sessao(&jwt)), Redirect::to("/")).into_response(),
+        Ok(jwt) => (
+            jar.add(criar_cookie_sessao(&jwt, estado.config.cookie_secure)),
+            Redirect::to("/"),
+        )
+            .into_response(),
         Err(e) => {
             tracing::error!(detalhe = %e, "falha ao emitir JWT");
             pagina_login(
@@ -194,7 +235,11 @@ async fn login_enviar(
 }
 
 async fn logout(jar: SignedCookieJar) -> Response {
-    (jar.remove(remover_cookie_sessao()), Redirect::to(ROTA_LOGIN)).into_response()
+    (
+        jar.remove(remover_cookie_sessao()),
+        Redirect::to(ROTA_LOGIN),
+    )
+        .into_response()
 }
 
 #[cfg(test)]
@@ -255,6 +300,15 @@ mod tests {
                 .find(|u| u.nome_usuario.to_lowercase() == nome.to_lowercase())
                 .cloned())
         }
+        async fn buscar_usuario_por_id(&self, id: Uuid) -> Result<Option<Usuario>, RepoError> {
+            Ok(self
+                .usuarios
+                .lock()
+                .unwrap()
+                .iter()
+                .find(|u| u.id == id)
+                .cloned())
+        }
         async fn criar_ativo(&self, _: NovoAtivo) -> Result<Ativo, RepoError> {
             unimplemented!()
         }
@@ -264,7 +318,12 @@ mod tests {
         async fn buscar_ativo(&self, _: Uuid, _: Uuid) -> Result<Option<Ativo>, RepoError> {
             unimplemented!()
         }
-        async fn atualizar_ativo(&self, _: Uuid, _: Uuid, _: AtivoValidado) -> Result<Ativo, RepoError> {
+        async fn atualizar_ativo(
+            &self,
+            _: Uuid,
+            _: Uuid,
+            _: AtivoValidado,
+        ) -> Result<Ativo, RepoError> {
             unimplemented!()
         }
         async fn excluir_ativo(&self, _: Uuid, _: Uuid) -> Result<bool, RepoError> {
@@ -280,6 +339,7 @@ mod tests {
             database_url: "x".into(),
             jwt_secret: "segredo-de-teste-com-tamanho-suficiente".into(),
             port: 80,
+            cookie_secure: false,
         };
         router().with_state(AppState::new(repo, config))
     }
@@ -292,7 +352,10 @@ mod tests {
         if let Some(c) = cookie {
             req = req.header(header::COOKIE, c);
         }
-        app.clone().oneshot(req.body(Body::from(corpo.to_owned())).unwrap()).await.unwrap()
+        app.clone()
+            .oneshot(req.body(Body::from(corpo.to_owned())).unwrap())
+            .await
+            .unwrap()
     }
 
     async fn texto(r: Response) -> String {
@@ -383,7 +446,10 @@ mod tests {
 
     #[tokio::test]
     async fn cadastro_com_falha_interna_mostra_falha_temporaria() {
-        let repo = Arc::new(RepoFake { falhar: true, ..Default::default() });
+        let repo = Arc::new(RepoFake {
+            falhar: true,
+            ..Default::default()
+        });
         let a = app(repo);
         let r = post_form(&a, "/cadastro", CADASTRO_OK, None).await;
         assert_eq!(r.status(), StatusCode::INTERNAL_SERVER_ERROR);
@@ -404,7 +470,13 @@ mod tests {
         assert_eq!(r.status(), StatusCode::SEE_OTHER);
         assert_eq!(location(&r), "/");
         let cookie = cookie_de_sessao(&r).expect("cookie de sessão");
-        let set = r.headers().get(header::SET_COOKIE).unwrap().to_str().unwrap().to_lowercase();
+        let set = r
+            .headers()
+            .get(header::SET_COOKIE)
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .to_lowercase();
         assert!(set.contains("httponly") && set.contains("samesite=lax"));
 
         // Já autenticado: GET /login redireciona para o Dashboard.
@@ -420,7 +492,13 @@ mod tests {
         let r = post_form(&a, "/logout", "", Some(&cookie)).await;
         assert_eq!(r.status(), StatusCode::SEE_OTHER);
         assert_eq!(location(&r), "/login");
-        let set = r.headers().get(header::SET_COOKIE).unwrap().to_str().unwrap().to_lowercase();
+        let set = r
+            .headers()
+            .get(header::SET_COOKIE)
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .to_lowercase();
         assert!(set.starts_with("sessao=;") || set.contains("max-age=0"));
     }
 
@@ -442,6 +520,72 @@ mod tests {
             assert_eq!(r.status(), StatusCode::OK, "{c}");
             assert!(r.headers().get(header::SET_COOKIE).is_none(), "{c}");
             assert!(texto(r).await.contains(MENSAGEM_LOGIN_INVALIDO), "{c}");
+        }
+    }
+
+    #[tokio::test]
+    async fn cinco_falhas_bloqueiam_ate_com_senha_correta_sem_afetar_outro_usuario() {
+        let repo = Arc::new(RepoFake::default());
+        let a = app(repo);
+        post_form(&a, "/cadastro", CADASTRO_OK, None).await;
+        post_form(
+            &a,
+            "/cadastro",
+            "nome_usuario=Bia&senha=senha5678&confirmacao_senha=senha5678",
+            None,
+        )
+        .await;
+
+        for _ in 0..5 {
+            let r = post_form(&a, "/login", "nome_usuario=Ana&senha=errada123", None).await;
+            assert_eq!(r.status(), StatusCode::OK);
+        }
+        // 6ª tentativa com a senha correta (e caixa/espaços diferentes): bloqueada.
+        let r = post_form(&a, "/login", "nome_usuario=+ANA+&senha=senha1234", None).await;
+        assert_eq!(r.status(), StatusCode::TOO_MANY_REQUESTS);
+        assert!(r.headers().get(header::SET_COOKIE).is_none());
+        assert!(texto(r).await.contains(MENSAGEM_LOGIN_BLOQUEADO));
+
+        // Outro usuário não é afetado.
+        let r = post_form(&a, "/login", "nome_usuario=Bia&senha=senha5678", None).await;
+        assert_eq!(r.status(), StatusCode::SEE_OTHER);
+    }
+
+    #[tokio::test]
+    async fn bloqueio_de_usuario_inexistente_tem_a_mesma_resposta() {
+        let a = app(Arc::new(RepoFake::default()));
+        for _ in 0..5 {
+            post_form(
+                &a,
+                "/login",
+                "nome_usuario=fantasma&senha=qualquer123",
+                None,
+            )
+            .await;
+        }
+        let r = post_form(
+            &a,
+            "/login",
+            "nome_usuario=fantasma&senha=qualquer123",
+            None,
+        )
+        .await;
+        assert_eq!(r.status(), StatusCode::TOO_MANY_REQUESTS);
+        assert!(texto(r).await.contains(MENSAGEM_LOGIN_BLOQUEADO));
+    }
+
+    #[tokio::test]
+    async fn login_com_sucesso_zera_o_contador() {
+        let a = app(Arc::new(RepoFake::default()));
+        post_form(&a, "/cadastro", CADASTRO_OK, None).await;
+        for _ in 0..4 {
+            post_form(&a, "/login", "nome_usuario=Ana&senha=errada123", None).await;
+        }
+        let r = post_form(&a, "/login", "nome_usuario=Ana&senha=senha1234", None).await;
+        assert_eq!(r.status(), StatusCode::SEE_OTHER);
+        for _ in 0..4 {
+            let r = post_form(&a, "/login", "nome_usuario=Ana&senha=errada123", None).await;
+            assert_eq!(r.status(), StatusCode::OK);
         }
     }
 

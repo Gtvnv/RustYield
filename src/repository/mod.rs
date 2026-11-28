@@ -58,11 +58,7 @@ pub trait Repositorio: Send + Sync {
     /// Busca sem diferenciar maiúsculas de minúsculas.
     async fn buscar_usuario_por_nome(&self, nome: &str) -> Result<Option<Usuario>, RepoError>;
     /// Busca o usuário pelo id (usado para exibir o nome no Dashboard).
-    /// A implementação padrão retorna `None` para não quebrar fakes de teste
-    /// que não precisam dela; `RepositorioPg` a sobrescreve.
-    async fn buscar_usuario_por_id(&self, _id: Uuid) -> Result<Option<Usuario>, RepoError> {
-        Ok(None)
-    }
+    async fn buscar_usuario_por_id(&self, id: Uuid) -> Result<Option<Usuario>, RepoError>;
 
     async fn criar_ativo(&self, ativo: NovoAtivo) -> Result<Ativo, RepoError>;
     async fn listar_ativos_do_usuario(&self, user_id: Uuid) -> Result<Vec<Ativo>, RepoError>;
@@ -84,6 +80,7 @@ pub trait Repositorio: Send + Sync {
 pub async fn criar_pool(database_url: &str) -> Result<PgPool, RepoError> {
     Ok(PgPoolOptions::new()
         .max_connections(10)
+        .acquire_timeout(std::time::Duration::from_secs(5))
         .connect(database_url)
         .await?)
 }
@@ -145,10 +142,9 @@ impl TryFrom<AtivoRow> for Ativo {
     type Error = RepoError;
 
     fn try_from(r: AtivoRow) -> Result<Self, RepoError> {
-        let tipo = r
-            .tipo
-            .parse::<TipoAtivo>()
-            .map_err(|_| RepoError::Interno(format!("tipo de ativo inválido no banco: {}", r.tipo)))?;
+        let tipo = r.tipo.parse::<TipoAtivo>().map_err(|_| {
+            RepoError::Interno(format!("tipo de ativo inválido no banco: {}", r.tipo))
+        })?;
         Ok(Ativo {
             id: r.id,
             user_id: r.user_id,
@@ -221,7 +217,8 @@ impl Repositorio for RepositorioPg {
     }
 
     async fn listar_ativos_do_usuario(&self, user_id: Uuid) -> Result<Vec<Ativo>, RepoError> {
-        let sql = format!("SELECT {COLUNAS_ATIVO} FROM ativos WHERE user_id = $1 ORDER BY criado_em, id");
+        let sql =
+            format!("SELECT {COLUNAS_ATIVO} FROM ativos WHERE user_id = $1 ORDER BY criado_em, id");
         let rows = sqlx::query_as::<_, AtivoRow>(&sql)
             .bind(user_id)
             .fetch_all(&self.pool)
@@ -300,23 +297,40 @@ mod tests {
         let sufixo = Uuid::new_v4().simple().to_string();
         let nome_u = format!("Usr{sufixo}");
         let a = repo
-            .criar_usuario(NovoUsuario { nome_usuario: nome_u.clone(), senha_hash: "h".into() })
+            .criar_usuario(NovoUsuario {
+                nome_usuario: nome_u.clone(),
+                senha_hash: "h".into(),
+            })
             .await
             .unwrap();
         let b = repo
-            .criar_usuario(NovoUsuario { nome_usuario: format!("B{sufixo}"), senha_hash: "h".into() })
+            .criar_usuario(NovoUsuario {
+                nome_usuario: format!("B{sufixo}"),
+                senha_hash: "h".into(),
+            })
             .await
             .unwrap();
         assert!(matches!(
-            repo.criar_usuario(NovoUsuario { nome_usuario: nome_u.to_uppercase(), senha_hash: "h".into() })
-                .await,
+            repo.criar_usuario(NovoUsuario {
+                nome_usuario: nome_u.to_uppercase(),
+                senha_hash: "h".into()
+            })
+            .await,
             Err(RepoError::NomeUsuarioDuplicado)
         ));
         assert_eq!(
-            repo.buscar_usuario_por_nome(&nome_u.to_lowercase()).await.unwrap().unwrap().id,
+            repo.buscar_usuario_por_nome(&nome_u.to_lowercase())
+                .await
+                .unwrap()
+                .unwrap()
+                .id,
             a.id
         );
-        assert!(repo.buscar_usuario_por_nome("inexistente-xyz").await.unwrap().is_none());
+        assert!(repo
+            .buscar_usuario_por_nome("inexistente-xyz")
+            .await
+            .unwrap()
+            .is_none());
 
         let novo = |uid| NovoAtivo {
             user_id: uid,
@@ -329,16 +343,26 @@ mod tests {
         };
         let ativo = repo.criar_ativo(novo(a.id)).await.unwrap();
         assert!(matches!(
-            repo.criar_ativo(NovoAtivo { nome: " petr4 ".into(), ..novo(a.id) }).await,
+            repo.criar_ativo(NovoAtivo {
+                nome: " petr4 ".into(),
+                ..novo(a.id)
+            })
+            .await,
             Err(RepoError::NomeAtivoDuplicado)
         ));
         // Mesmo nome para outro usuário é permitido.
         let do_b = repo.criar_ativo(novo(b.id)).await.unwrap();
 
-        assert_eq!(repo.nomes_ativos_do_usuario(a.id).await.unwrap(), vec!["PETR4".to_string()]);
+        assert_eq!(
+            repo.nomes_ativos_do_usuario(a.id).await.unwrap(),
+            vec!["PETR4".to_string()]
+        );
         assert_eq!(repo.listar_ativos_do_usuario(a.id).await.unwrap().len(), 1);
         assert!(repo.buscar_ativo(ativo.id, b.id).await.unwrap().is_none());
-        assert_eq!(repo.buscar_ativo(ativo.id, a.id).await.unwrap().unwrap(), ativo);
+        assert_eq!(
+            repo.buscar_ativo(ativo.id, a.id).await.unwrap().unwrap(),
+            ativo
+        );
 
         let dados = AtivoValidado {
             nome: "VALE3".into(),
@@ -349,7 +373,10 @@ mod tests {
             data_aquisicao: NaiveDate::from_ymd_opt(2024, 2, 3).unwrap(),
         };
         // Usuário errado não atualiza nem exclui.
-        assert!(repo.atualizar_ativo(ativo.id, b.id, dados.clone()).await.is_err());
+        assert!(repo
+            .atualizar_ativo(ativo.id, b.id, dados.clone())
+            .await
+            .is_err());
         assert!(!repo.excluir_ativo(ativo.id, b.id).await.unwrap());
         let atual = repo.atualizar_ativo(ativo.id, a.id, dados).await.unwrap();
         assert_eq!(atual.nome, "VALE3");
