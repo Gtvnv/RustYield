@@ -10,6 +10,29 @@ services:
       - "5432:5432"
     volumes:
       - rustyield-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rustyield -d rustyield"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Uso: docker compose --profile app up --build
+  app:
+    profiles: ["app"]
+    build: .
+    container_name: rustyield-app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://rustyield:rustyield_dev_password@db:5432/rustyield
+      # APENAS DESENVOLVIMENTO: valor fictício (>= 32 caracteres). Nunca use em produção.
+      JWT_SECRET: dev-only-jwt-secret-change-me-0123456789abcdef
+      PORT: "3000"
+      # Defina COOKIE_SECURE=true quando servir atrás de HTTPS.
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    ports:
+      - "3000:3000"
 
 volumes:
   rustyield-pgdata:

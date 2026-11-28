@@ -1,0 +1,12 @@
+target/
+.git/
+.github/
+.kiro/
+.env
+.env.*
+!.env.example
+tests/
+README.md
+docker-compose.yml
+Dockerfile
+.dockerignore
