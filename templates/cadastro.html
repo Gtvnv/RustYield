@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block titulo %}Cadastro{% endblock %}
+
+{% block conteudo %}
+<section class="cartao">
+    <h1>Criar conta</h1>
+    {% if let Some(m) = erro_geral %}
+    <p class="mensagem-erro" role="alert">{{ m }}</p>
+    {% endif %}
+    <form method="post" action="/cadastro">
+        <label for="nome_usuario">Nome de usuário</label>
+        <input type="text" id="nome_usuario" name="nome_usuario" value="{{ nome_usuario }}" required minlength="3" maxlength="32" autocomplete="username">
+        {% if let Some(m) = erro_nome_usuario %}<p class="mensagem-erro">{{ m }}</p>{% endif %}
+
+        <label for="senha">Senha</label>
+        <input type="password" id="senha" name="senha" required minlength="8" maxlength="128" autocomplete="new-password">
+        {% if let Some(m) = erro_senha %}<p class="mensagem-erro">{{ m }}</p>{% endif %}
+
+        <label for="confirmacao_senha">Confirmação da senha</label>
+        <input type="password" id="confirmacao_senha" name="confirmacao_senha" required maxlength="128" autocomplete="new-password">
+        {% if let Some(m) = erro_confirmacao %}<p class="mensagem-erro">{{ m }}</p>{% endif %}
+
+        <p><button type="submit">Cadastrar</button></p>
+    </form>
+    <p>Já tem conta? <a href="/login">Entrar</a></p>
+</section>
+{% endblock %}

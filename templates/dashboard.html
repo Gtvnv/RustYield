@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block titulo %}Dashboard{% endblock %}
+
+{% block conteudo %}
+<section class="dashboard-topo">
+    <h1>Dashboard</h1>
+    <div class="usuario">
+        <span class="nome-usuario">{{ nome_usuario }}</span>
+        <form method="post" action="/logout" class="form-sair">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit">Sair</button>
+        </form>
+    </div>
+</section>
+
+{% if let Some(m) = mensagem_sucesso %}
+<p class="mensagem-sucesso" role="status">{{ m }}</p>
+{% endif %}
+{% if let Some(m) = mensagem_erro %}
+<p class="mensagem-erro" role="alert">{{ m }}</p>
+{% endif %}
+{% if let Some(m) = aviso_tipo %}
+<p class="mensagem-aviso" role="alert">{{ m }}</p>
+{% endif %}
+{% if let Some(m) = aviso_ordenacao %}
+<p class="mensagem-aviso" role="alert">{{ m }}</p>
+{% endif %}
+
+<section class="cartoes">
+    <article class="cartao">
+        <h2>Valor total investido</h2>
+        <p class="valor">{{ total_investido }}</p>
+    </article>
+    <article class="cartao">
+        <h2>Valor total atual</h2>
+        <p class="valor">{{ total_atual }}</p>
+    </article>
+    <article class="cartao">
+        <h2>Resultado</h2>
+        <p class="valor {{ resultado_valor.classe }}">{{ resultado_valor.texto }}</p>
+        <p class="{{ resultado_pct.classe }}">{{ resultado_pct.texto }}</p>
+    </article>
+</section>
+
+{% if !ativos_sem_valor.is_empty() %}
+<p class="mensagem-aviso" role="alert">
+    O valor total atual está incompleto: os ativos a seguir estão sem valor atual disponível e não foram incluídos:
+    {% for nome in ativos_sem_valor %}<strong>{{ nome }}</strong>{% if !loop.last %}, {% endif %}{% endfor %}.
+</p>
+{% endif %}
+
+{% if carteira_vazia %}
+<section class="cartao carteira-vazia">
+    <p>Sua carteira está vazia. <a href="/ativos/novo">Cadastre seu primeiro ativo</a>.</p>
+</section>
+{% else %}
+
+<section class="cartao distribuicao">
+    <h2>Distribuição por tipo</h2>
+    <ul>
+        {% for item in distribuicao %}
+        <li>{{ item.tipo }}: {{ item.total }} ({{ item.percentual }})</li>
+        {% endfor %}
+    </ul>
+</section>
+
+<section class="cartao">
+    <form method="get" action="/" class="filtros">
+        <label for="tipo">Tipo</label>
+        <select id="tipo" name="tipo">
+            <option value="">Todos</option>
+            {% for t in tipos %}
+            <option value="{{ t.valor }}"{% if t.selecionado %} selected{% endif %}>{{ t.rotulo }}</option>
+            {% endfor %}
+        </select>
+        <label for="ordem">Ordenar por</label>
+        <select id="ordem" name="ordem">
+            {% for o in ordens %}
+            <option value="{{ o.valor }}"{% if o.selecionado %} selected{% endif %}>{{ o.rotulo }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Aplicar</button>
+    </form>
+    <p><a class="botao" href="/ativos/novo">Novo ativo</a></p>
+
+    {% if ativos.is_empty() %}
+    <p>Nenhum ativo corresponde ao filtro informado.</p>
+    {% else %}
+    <div class="tabela-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Tipo</th>
+                    <th>Quantidade</th>
+                    <th>Preço médio</th>
+                    <th>Valor unitário atual</th>
+                    <th>Valor atual da posição</th>
+                    <th>Resultado</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in ativos %}
+                <tr>
+                    <td>{{ a.nome }}</td>
+                    <td>{{ a.tipo }}</td>
+                    <td>{{ a.quantidade }}</td>
+                    <td>{{ a.preco_medio }}</td>
+                    <td>{% if let Some(v) = a.valor_unitario %}{{ v }}{% else %}<span class="indisponivel">Indisponível</span>{% endif %}</td>
+                    <td>{% if let Some(v) = a.valor_posicao %}{{ v }}{% else %}<span class="indisponivel">Indisponível</span>{% endif %}</td>
+                    <td>{% if let Some(r) = a.resultado %}<span class="{{ r.classe }}">{{ r.texto }}</span>{% else %}<span class="indisponivel">Indisponível</span>{% endif %}</td>
+                    <td class="acoes">
+                        <a href="/ativos/{{ a.id }}/editar">Editar</a>
+                        <form method="post" action="/ativos/{{ a.id }}/excluir" class="form-excluir"
+                              data-nome="{{ a.nome }}" data-csrf="{{ csrf_token }}"
+                              onsubmit="if (!confirm('Deseja realmente excluir o ativo &quot;' + this.dataset.nome + '&quot;?')) { return false; } this.elements['csrf_token'].value = this.dataset.csrf; return true;">
+                            <input type="hidden" name="csrf_token" value="">
+                            <button type="submit" class="botao-perigo">Excluir</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,99 @@
+/* RustYield: layout responsivo de 360 px a 1920 px, sem rolagem horizontal. */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    margin: 0;
+    max-width: 100%;
+    overflow-x: hidden;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: #1f2933;
+    background: #f4f6f8;
+    overflow-wrap: anywhere;
+}
+
+img, svg, video { max-width: 100%; height: auto; }
+
+a { color: #0b5cad; }
+
+.topo {
+    background: #1f2933;
+    padding: 0.75rem 1rem;
+}
+.topo a, .topo .marca { color: #fff; text-decoration: none; font-weight: 700; }
+
+.conteudo {
+    width: 100%;
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 1rem;
+}
+
+h1 { font-size: 1.5rem; margin: 0 0 1rem; }
+
+.erro, .cartao {
+    background: #fff;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+label { display: block; margin: 0.75rem 0 0.25rem; font-weight: 600; }
+input, select, button {
+    width: 100%;
+    max-width: 100%;
+    padding: 0.5rem;
+    font: inherit;
+}
+button, .botao {
+    display: inline-block;
+    width: auto;
+    background: #0b5cad;
+    color: #fff;
+    border: 0;
+    border-radius: 0.25rem;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.mensagem-erro { color: #b42318; }
+.mensagem-sucesso { color: #1a7f37; }
+
+/* Tabelas largas rolam dentro do próprio contêiner, nunca na página. */
+.tabela-container { width: 100%; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 0.5rem; text-align: left; border-bottom: 1px solid #d9e0e6; }
+
+@media (min-width: 768px) {
+    .conteudo { padding: 1.5rem; }
+    h1 { font-size: 1.75rem; }
+    input, select { max-width: 28rem; }
+}
+
+@media (min-width: 1200px) {
+    .conteudo { padding: 2rem; }
+}
+
+/* Dashboard */
+.dashboard-topo { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: space-between; }
+.dashboard-topo .usuario { display: flex; gap: 0.75rem; align-items: center; }
+.form-sair, .form-excluir { display: inline; margin: 0; }
+.cartoes { display: grid; grid-template-columns: 1fr; gap: 1rem; margin: 1rem 0; }
+.cartoes h2 { font-size: 1rem; margin: 0 0 0.5rem; }
+.cartoes .valor { font-size: 1.5rem; font-weight: 700; margin: 0; }
+.cartao { margin-bottom: 1rem; }
+.resultado-positivo { color: #1a7f37; }
+.resultado-negativo { color: #b42318; font-weight: 700; }
+.resultado-neutro { color: #52606d; }
+.mensagem-aviso { color: #8a5a00; background: #fff4d6; padding: 0.5rem 0.75rem; border-radius: 0.25rem; }
+.indisponivel { color: #52606d; font-style: italic; }
+.botao-perigo { background: #b42318; }
+.acoes { white-space: nowrap; }
+
+@media (min-width: 768px) {
+    .cartoes { grid-template-columns: repeat(3, 1fr); }
+}

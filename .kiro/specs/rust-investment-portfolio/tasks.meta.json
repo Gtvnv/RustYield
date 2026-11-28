@@ -1,0 +1,987 @@
+{
+  "pbtResults": {
+    "4.3 Escrever teste de propriedade para o valor total investido": {
+      "status": "passed",
+      "lastRunTimestamp": 1795836434758
+    },
+    "4.4 Escrever teste de propriedade para o valor total atual": {
+      "status": "passed",
+      "lastRunTimestamp": 1795836532839
+    },
+    "4.5 Escrever teste de propriedade para o resultado absoluto": {
+      "status": "passed",
+      "lastRunTimestamp": 1795836538549
+    },
+    "4.6 Escrever teste de propriedade para o resultado percentual": {
+      "status": "passed",
+      "lastRunTimestamp": 1795836548647
+    },
+    "4.9 Escrever teste de propriedade de confluência": {
+      "status": "passed",
+      "lastRunTimestamp": 1795836843177
+    },
+    "4.11 Escrever teste de propriedade para o filtro por tipo": {
+      "status": "passed",
+      "lastRunTimestamp": 1795836892759
+    }
+  },
+  "executionHistory": {
+    "1.1 Criar o projeto Cargo, dependências e arquivos de apoio": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811528375
+      },
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811549994
+      }
+    ],
+    "1.2 Implementar configuração e tipos de erro da aplicação": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811529707
+      },
+      {
+        "executionId": "267236fb-cd6f-4156-aa99-11c928ca8833",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795815309118
+      },
+      {
+        "executionId": "267236fb-cd6f-4156-aa99-11c928ca8833",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795815919235
+      }
+    ],
+    "1.3 Escrever testes unitários de `Config::from_env`": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811530190
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795820252735
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795821158358
+      }
+    ],
+    "2.1 Criar as migrações SQL": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811530399
+      },
+      {
+        "executionId": "267236fb-cd6f-4156-aa99-11c928ca8833",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795815309877
+      },
+      {
+        "executionId": "267236fb-cd6f-4156-aa99-11c928ca8833",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795815919648
+      }
+    ],
+    "2.2 Implementar os modelos de domínio": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811530800
+      },
+      {
+        "executionId": "267236fb-cd6f-4156-aa99-11c928ca8833",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795815310789
+      },
+      {
+        "executionId": "267236fb-cd6f-4156-aa99-11c928ca8833",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795815920367
+      }
+    ],
+    "2.3 Criar os geradores `proptest` compartilhados": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811530993
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795820252237
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795821160485
+      }
+    ],
+    "3.1 Implementar `validation/money.rs`": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811531447
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795820253696
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795821160836
+      }
+    ],
+    "3.2 Escrever teste de propriedade para equivalência de vírgula e ponto": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811531664
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795835530956
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795835779923
+      }
+    ],
+    "3.3 Escrever teste de propriedade para rejeição de formatos inválidos": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811531865
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795835531731
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795835780753
+      }
+    ],
+    "3.4 Escrever teste de propriedade para o padrão monetário brasileiro": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811532297
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795835788262
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836035417
+      }
+    ],
+    "3.5 Escrever teste de propriedade de round-trip monetário": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811533029
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795835788520
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836036043
+      }
+    ],
+    "3.6 Escrever testes unitários de exemplo para o módulo monetário": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811533708
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795835789346
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836036645
+      }
+    ],
+    "4.1 Implementar `calcular_resumo` em `finance/mod.rs`": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811533943
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795820254536
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795821161281
+      }
+    ],
+    "4.2 Implementar ordenação e filtro": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811534317
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795835529454
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795835781740
+      }
+    ],
+    "4.3 Escrever teste de propriedade para o valor total investido": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811534527
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836302332
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836584981
+      }
+    ],
+    "4.4 Escrever teste de propriedade para o valor total atual": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811534893
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836302655
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836585795
+      }
+    ],
+    "4.5 Escrever teste de propriedade para o resultado absoluto": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811535240
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836302997
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836586615
+      }
+    ],
+    "4.6 Escrever teste de propriedade para o resultado percentual": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811535634
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836303666
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836587402
+      }
+    ],
+    "4.7 Escrever teste de propriedade para os totais por tipo": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811535760
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836304250
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836588020
+      }
+    ],
+    "4.8 Escrever teste de propriedade para o invariante dos totais por tipo": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811536027
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836591324
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836912252
+      }
+    ],
+    "4.9 Escrever teste de propriedade de confluência": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811536186
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836592236
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836912819
+      }
+    ],
+    "4.10 Escrever teste de propriedade para a ordenação": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811536354
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836593262
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836913419
+      }
+    ],
+    "4.11 Escrever teste de propriedade para o filtro por tipo": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811536460
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836593955
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836914071
+      }
+    ],
+    "4.12 Escrever testes unitários das fórmulas da carteira": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811536576
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836045782
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836293801
+      }
+    ],
+    "5. Checkpoint - Módulos puros": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811536815
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795839575207
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795839932654
+      }
+    ],
+    "6.1 Implementar validação de usuário e login em `validation/usuario.rs`": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811536929
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795820255116
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795821161529
+      }
+    ],
+    "6.2 Implementar validação de ativo em `validation/ativo.rs`": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811537045
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795835529819
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795835782391
+      }
+    ],
+    "6.3 Escrever teste de propriedade para a normalização de nome": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811537175
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836043310
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836296773
+      }
+    ],
+    "6.4 Escrever testes unitários das regras de validação": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811537337
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836045145
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836296276
+      }
+    ],
+    "7.1 Implementar o trait `Repositorio` e a implementação SQLx": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811538046
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795821169686
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795835522057
+      }
+    ],
+    "8.1 Implementar hash de senha e JWT em `auth/mod.rs`": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811538561
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795821169964
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795835523855
+      }
+    ],
+    "8.2 Implementar o extractor de sessão e o token CSRF em `auth/middleware.rs`": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811539103
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795835530556
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795835783342
+      }
+    ],
+    "8.3 Escrever testes unitários de autenticação e CSRF": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811539644
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836042450
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836295415
+      }
+    ],
+    "9.1 Montar o `AppState`, o roteador e a base visual": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811540359
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836042301
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836294655
+      }
+    ],
+    "9.2 Implementar rotas de cadastro, login e logout": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811540653
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836919591
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795837412690
+      }
+    ],
+    "9.3 Implementar as rotas de ativos e o formulário": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811541200
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836919169
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795837413168
+      }
+    ],
+    "9.4 Implementar o Dashboard": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811541549
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836920015
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795837413549
+      }
+    ],
+    "9.5 Ligar tudo em `main.rs`": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811541985
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795837416940
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795838153531
+      }
+    ],
+    "10. Checkpoint - Aplicação completa": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811542629
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795839937854
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795840804713
+      }
+    ],
+    "11.1 Criar a infraestrutura de testes de integração": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811542861
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795837417961
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795838154342
+      }
+    ],
+    "11.2 Escrever testes de integração de cadastro, login e logout": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811543096
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795838159574
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795839565041
+      }
+    ],
+    "11.3 Escrever testes de integração de criação, listagem, edição e exclusão de ativos": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811543356
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795838159997
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795839566186
+      }
+    ],
+    "11.4 Escrever testes de isolamento entre usuários": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811544289
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795838160969
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795839567575
+      }
+    ],
+    "11.5 Escrever testes de integração de CSRF": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811544498
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795838161429
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795839568056
+      }
+    ],
+    "12.1 Escrever o `README.md`": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811544741
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795838161676
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795839568925
+      }
+    ],
+    "13. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "3af96075-4669-4512-91a9-af317b31f5a5",
+        "chatSessionId": "sess_839ee7e4-411c-4d46-8df9-c9a5b4cacefc",
+        "timestamp": 1795811544912
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795840810187
+      },
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795841135333
+      }
+    ],
+    "1. Recriar a base do projeto Cargo": [
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795821159508
+      }
+    ],
+    "2. Migrações e modelos de domínio": [
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795821161826
+      }
+    ],
+    "7. Repositório": [
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795835522348
+      }
+    ],
+    "3. Parser e formatador monetário": [
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836036782
+      }
+    ],
+    "8. Autenticação, sessão e CSRF": [
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836295715
+      }
+    ],
+    "6. Validação de formulários": [
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836297051
+      }
+    ],
+    "4. Cálculo da carteira": [
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795836914453
+      }
+    ],
+    "9. Rotas e templates": [
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795838153810
+      }
+    ],
+    "11. Testes de integração": [
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795839569095
+      }
+    ],
+    "12. Documentação": [
+      {
+        "executionId": "8f82c9c4-6c01-4d86-90f8-e76120d24ed9",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795839569659
+      }
+    ],
+    "14.1 Versionar o estado atual (commit baseline)": [
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795841629725
+      },
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795841641821
+      }
+    ],
+    "14.2 Trocar `jwt-simple` por `jsonwebtoken` (backend Rust puro)": [
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795841630168
+      }
+    ],
+    "14.3 Endurecer configuração e cookie de sessão": [
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795841630721
+      }
+    ],
+    "14.4 Cabeçalhos de segurança, limite de corpo, health e shutdown gracioso": [
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795841631040
+      }
+    ],
+    "14.5 Limitar tentativas de login": [
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795841631658
+      }
+    ],
+    "14.6 Timeout do pool e status de falha de persistência": [
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795841632299
+      }
+    ],
+    "14.7 Exclusão de ativo sem JavaScript": [
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795841633392
+      }
+    ],
+    "14.8 Edição rápida do valor atual": [
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795841633809
+      }
+    ],
+    "14.9 Exportação CSV da carteira": [
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795841633995
+      }
+    ],
+    "14.10 Paginação da tabela de ativos": [
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795841634606
+      }
+    ],
+    "14.11 Corrigir avisos do clippy e declarar versão mínima do Rust": [
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795841635499
+      }
+    ],
+    "14.12 CI, Dockerfile e compose da aplicação": [
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795841636022
+      }
+    ],
+    "14.13 Infraestrutura de testes mais robusta": [
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795841636720
+      }
+    ],
+    "14.14 Atualizar o README e a documentação de segurança": [
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795841636870
+      }
+    ],
+    "14.15 Checkpoint final da rodada e commit": [
+      {
+        "executionId": "e0cc6f94-e287-4b99-b817-c23453ddd202",
+        "chatSessionId": "sess_a1603fcf-f76d-43cb-b542-c828b2995821",
+        "timestamp": 1795841638350
+      }
+    ]
+  }
+}

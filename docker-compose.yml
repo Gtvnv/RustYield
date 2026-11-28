@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16
+    container_name: rustyield-db
+    environment:
+      POSTGRES_USER: rustyield
+      POSTGRES_PASSWORD: rustyield_dev_password
+      POSTGRES_DB: rustyield
+    ports:
+      - "5432:5432"
+    volumes:
+      - rustyield-pgdata:/var/lib/postgresql/data
+
+volumes:
+  rustyield-pgdata:
