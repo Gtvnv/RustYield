@@ -360,6 +360,10 @@ Decisão sobre o teste com banco indisponível (Requirement 12.8): não haverá 
     - Com `docker compose --profile app up --build -d`, confirmar `/health` (200 `ok`), `/login` (200), cabeçalhos de segurança, usuário não root (`id` no contêiner) e healthcheck `healthy`; corrigir Dockerfile/compose se algo falhar; derrubar tudo ao final (`docker compose --profile app down -v`, remover a imagem do app e `docker builder prune -af`) e commitar eventuais correções na `main` (repositório pessoal `Gtvnv/*`) sem force
     - _Requirements: 1.7, 1.8, 14.5_
 
+  - [x] 14.17 Melhorar a apresentação do README e publicar
+    - Reorganizar e embelezar o `README.md` (cabeçalho com título e resumo de uma linha, badges de CI/Rust/PostgreSQL/licença se existir, índice, tabelas, emojis discretos, blocos de código claros, seções recolhíveis para detalhes longos), sem perder nenhuma informação correta e verificada; manter o texto em português, o tom autoral e sem os termos "bootcamp", "desafio" nem nomes de instituições de ensino. Confirmar cada afirmação contra o código antes de mantê-la e commitar na `main` (repositório pessoal `Gtvnv/*`) com `git push origin main`, sem force
+    - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8, 14.9_
+
 ## Notes
 
 - Tarefas marcadas com `*` são opcionais e podem ser puladas para um MVP mais rápido
@@ -392,7 +396,8 @@ Decisão sobre o teste com banco indisponível (Requirement 12.8): não haverá 
     { "id": 15, "tasks": ["14.13"] },
     { "id": 16, "tasks": ["14.14"] },
     { "id": 17, "tasks": ["14.15"] },
-    { "id": 18, "tasks": ["14.16"] }
+    { "id": 18, "tasks": ["14.16"] },
+    { "id": 19, "tasks": ["14.17"] }
   ]
 }
 ```
