@@ -77,6 +77,8 @@ docker compose --profile app up --build
 
 A aplicação fica em <http://localhost:3000>. O serviço usa valores fixos de desenvolvimento, incluindo um `JWT_SECRET` fictício. Não os utilize fora do ambiente local. Para servir atrás de HTTPS, defina `COOKIE_SECURE=true` no ambiente antes de subir.
 
+Esse fluxo foi validado em contêiner: `app` e `db` ficam `healthy`; `GET /health` responde 200 `ok`, `/login` responde 200 e `/` sem sessão responde 303 para `/login`; as respostas trazem `Content-Security-Policy`, `X-Frame-Options`, `X-Content-Type-Options` e `Referrer-Policy`; o processo roda como usuário não root (`uid=10001`); e cadastro, login, criação de ativo, Dashboard e `/exportar.csv` funcionam contra o banco do compose (as migrações são aplicadas na inicialização). Para remover tudo ao final: `docker compose --profile app down -v`.
+
 ### Integração contínua
 
 O workflow `.github/workflows/ci.yml` roda a cada push e pull request, contra um PostgreSQL 16: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` e `cargo test`.
