@@ -269,7 +269,7 @@ Decisão sobre o teste com banco indisponível (Requirement 12.8): não haverá 
 - [x] 13. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 14. Rodada de melhorias e pendências
+- [x] 14. Rodada de melhorias e pendências
   - [x] 14.1 Versionar o estado atual (commit baseline)
     - Criar um commit na `main` (permitido: repositório novo `github.com/Gtvnv/RustYield`, exceção da regra de git-safety) com todo o código atual. Adicionar arquivos por nome ou diretório (nunca `git add .`), incluir `Cargo.lock`, `tasks.meta.json` e este `tasks.md`, e NUNCA `.env` ou `target/`. Sem `--force`, sem `--no-verify`. Mensagem em português, ex.: `feat: implementa carteira de investimentos RustYield`. Fazer `git push origin main` (sem force)
     - Verificar com `git status` que não sobrou nada indevido e que `.env` não está rastreado
@@ -352,10 +352,14 @@ Decisão sobre o teste com banco indisponível (Requirement 12.8): não haverá 
     - Revisar todas as afirmações contra o código e os comandos contra o ambiente (executar os comandos de execução e teste do README)
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8, 14.9_
 
-  - [-] 14.15 Checkpoint final da rodada e commit
+  - [x] 14.15 Checkpoint final da rodada e commit
     - Rodar a suíte completa uma única vez contra um PostgreSQL descartável (`cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`, `cargo test --lib -- --ignored`) e corrigir o que falhar
     - Criar commit(s) na `main` (exceção do repositório pessoal `Gtvnv/*`) com mensagens em português, adicionando arquivos por nome, sem `.env`, sem force, e `git push origin main`
     - _Requirements: 12.1, 15_
+  - [x] 14.16 Validar a imagem Docker em execução
+    - Com `docker compose --profile app up --build -d`, confirmar `/health` (200 `ok`), `/login` (200), cabeçalhos de segurança, usuário não root (`id` no contêiner) e healthcheck `healthy`; corrigir Dockerfile/compose se algo falhar; derrubar tudo ao final (`docker compose --profile app down -v`, remover a imagem do app e `docker builder prune -af`) e commitar eventuais correções na `main` (repositório pessoal `Gtvnv/*`) sem force
+    - _Requirements: 1.7, 1.8, 14.5_
+
 ## Notes
 
 - Tarefas marcadas com `*` são opcionais e podem ser puladas para um MVP mais rápido
@@ -387,7 +391,8 @@ Decisão sobre o teste com banco indisponível (Requirement 12.8): não haverá 
     { "id": 14, "tasks": ["14.10"] },
     { "id": 15, "tasks": ["14.13"] },
     { "id": 16, "tasks": ["14.14"] },
-    { "id": 17, "tasks": ["14.15"] }
+    { "id": 17, "tasks": ["14.15"] },
+    { "id": 18, "tasks": ["14.16"] }
   ]
 }
 ```
